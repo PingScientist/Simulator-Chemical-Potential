@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Osmosis & Chemical Potential</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0f1a;
+    --panel:#111a2b;
+    --panel2:#0d1524;
+    --line:#22314d;
+    --text:#dfe8f3;
+    --muted:#7d90ad;
+    --solvent:#5eead4;   /* cyan - solvent */
+    --solute:#f0b429;    /* amber - solute */
+    --muL:#7dd3fc;        /* left mu */
+    --muR:#c4b5fd;        /* right mu / violet */
+    --danger:#fb7185;
+    --good:#5eead4;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:'Space Grotesk', sans-serif;
+    padding:40px 32px 64px;
+  }
+  h1,h2,h3{ font-family:'Space Grotesk', sans-serif; margin:0; }
+  .page-shell{ max-width:1240px; margin:0 auto; }
+  .hero{ max-width:860px; }
+  .eyebrow{
+    color:var(--solvent); letter-spacing:.18em; font-size:11px; text-transform:uppercase;
+    font-weight:600; margin-bottom:6px;
+  }
+  h1{ font-size:clamp(28px,4vw,44px); line-height:1.08; font-weight:700; color:#fff; letter-spacing:-.025em; }
+  .subtitle{ color:#a8b6ca; font-size:16px; margin:12px 0 0; max-width:720px; line-height:1.6;}
+  .principle{
+    display:inline-flex; align-items:center; gap:10px; margin-top:18px; padding:9px 12px;
+    border:1px solid rgba(94,234,212,.28); border-radius:999px; background:rgba(94,234,212,.07);
+    color:#c8fff6; font-family:'IBM Plex Mono', monospace; font-size:12px;
+  }
+  .principle::before{ content:''; width:7px; height:7px; border-radius:50%; background:var(--solvent); box-shadow:0 0 14px var(--solvent); }
+
+  .workspace{
+    display:grid; grid-template-columns:minmax(0,1.65fr) minmax(280px,.75fr); gap:18px; margin-top:30px; align-items:start;
+  }
+  @media (max-width: 920px){ .workspace{grid-template-columns:1fr;} }
+
+  .panel{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px;
+  }
+  .panel h2{ font-size:18px; color:#fff; font-weight:600; letter-spacing:-.01em; }
+  .panel .desc{ color:var(--muted); font-size:13px; margin-top:6px; line-height:1.55;}
+
+  /* SIM CANVAS */
+  #simCanvas{ width:100%; display:block; background:var(--panel2); border-radius:10px; margin-top:16px; border:1px solid var(--line);}
+
+  .controls{ display:grid; gap:18px; margin-top:20px;}
+  .ctrl{ display:flex; flex-direction:column; gap:7px; min-width:0;}
+  .ctrl label{ font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em;}
+  .ctrl .help{ color:var(--muted); font-size:11px; line-height:1.45; }
+  .ctrl input[type=range]{ width:100%; accent-color:var(--solvent); }
+  .ctrl select{
+    font-family:'IBM Plex Mono', monospace; font-size:12px; background:var(--panel2); color:var(--text);
+    border:1px solid var(--line); border-radius:6px; padding:7px 8px;
+  }
+  .ctrl .val{ font-size:12px; color:var(--text); }
+  .btnrow{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  button{
+    font-family:'IBM Plex Mono', monospace; font-size:12px; font-weight:600;
+    background:var(--line); color:var(--text); border:1px solid #2c3e60; border-radius:6px;
+    padding:9px 14px; cursor:pointer; letter-spacing:.03em;
+  }
+  button:hover{ background:#2c3e60; }
+  button.primary{ background:var(--solvent); color:#04201c; border-color:var(--solvent); }
+  button.primary:hover{ filter:brightness(1.08); }
+  .mode-note{ margin-top:18px; padding:12px 13px; border-radius:8px; background:var(--panel2); color:var(--muted); font-size:12px; line-height:1.55; }
+  .mode-note b{ color:var(--text); }
+
+  /* STATS */
+  .metric-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:18px; }
+  .metric{ min-height:112px; padding:18px 20px; background:linear-gradient(145deg,#121d30,#0f1828); border:1px solid var(--line); border-radius:12px; }
+  .metric .k{ color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.08em; }
+  .metric .v{ margin-top:10px; font-family:'IBM Plex Mono', monospace; font-size:clamp(20px,3vw,28px); font-weight:600; color:#fff; }
+  .metric .hint{ margin-top:5px; color:var(--muted); font-size:11px; }
+  .metric.flow .v{ color:var(--solvent); }
+  .metric.delta .v{ color:var(--muR); }
+  .metric.pressure .v{ color:var(--solute); }
+  .stats-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px 20px; margin-top:16px; }
+  .stat{ border-top:1px solid var(--line); padding-top:8px; }
+  .stat .k{ font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em;}
+  .stat .v{ font-size:16px; font-weight:600; margin-top:2px; }
+  .v.cyan{ color:var(--solvent);} .v.violet{color:var(--muR);} .v.blue{color:var(--muL);} .v.amber{color:var(--solute);}
+
+  details.disclosure{ margin-top:16px; }
+  details.disclosure > summary{
+    cursor:pointer; list-style:none; color:#b9c7d9; font-size:13px; font-weight:600;
+    padding:15px 18px; background:var(--panel); border:1px solid var(--line); border-radius:10px;
+  }
+  details.disclosure > summary::-webkit-details-marker{ display:none; }
+  details.disclosure > summary::after{ content:'＋'; float:right; color:var(--solvent); }
+  details.disclosure[open] > summary::after{ content:'−'; }
+  .detail-body{ padding:4px 18px 18px; border:1px solid var(--line); border-top:0; background:var(--panel); border-radius:0 0 10px 10px; }
+
+  /* ONE-PARTICLE FREE-ENERGY LEDGER */
+  .balance-card{
+    margin-top:14px; padding:13px 14px; background:var(--panel2);
+    border:1px solid var(--line); border-radius:8px;
+  }
+  .balance-head{ display:flex; justify-content:space-between; gap:16px; align-items:baseline; }
+  .balance-head h3{ font-size:13px; color:#fff; font-weight:600; }
+  .phase-multiplier{ color:var(--muR); font-size:12px; text-align:right; }
+  .balance-sub{ margin-top:4px; color:var(--muted); font-size:11px; line-height:1.5; }
+  .balance-row{
+    display:grid; grid-template-columns:128px 1fr 78px; gap:9px; align-items:center;
+    margin-top:9px; font-size:11px;
+  }
+  .balance-label{ color:var(--muted); }
+  .balance-value{ text-align:right; color:var(--text); }
+  .balance-axis{ height:8px; position:relative; background:#152138; border-radius:4px; overflow:hidden; }
+  .balance-axis::after{ content:''; position:absolute; left:50%; top:0; bottom:0; width:1px; background:#52617a; }
+  .balance-bar{ position:absolute; top:0; height:100%; min-width:1px; transition:left .15s ease,width .15s ease; }
+  .balance-bar.mix{ background:var(--muR); }
+  .balance-bar.pressure{ background:var(--solute); }
+  .balance-bar.net{ background:var(--solvent); }
+  .balance-caption{ margin-top:10px; color:var(--text); font-size:11.5px; line-height:1.5; }
+  .sanity{
+    margin-top:10px; padding-top:10px; border-top:1px solid var(--line);
+    display:flex; justify-content:space-between; gap:14px; align-items:center;
+    font-size:11px; color:var(--muted);
+  }
+  .sanity strong{ color:var(--text); font-weight:600; }
+  .sanity-badge{ white-space:nowrap; color:var(--solute); }
+  .sanity-badge.pass{ color:var(--good); }
+  @media (max-width:560px){
+    .balance-head{ display:block; }
+    .phase-multiplier{ text-align:left; margin-top:4px; }
+    .balance-row{ grid-template-columns:104px 1fr 70px; }
+    .sanity{ display:block; }
+    .sanity-badge{ display:block; margin-top:5px; }
+  }
+
+  /* CHARTS */
+  .traces{ margin-top:18px; }
+  .chart-grid{ display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:16px; }
+  .chart-block{ min-width:0; }
+  .chart-title{ color:#fff; font-size:13px; font-weight:600; }
+  .chart-copy{ color:var(--muted); font-size:11.5px; line-height:1.5; min-height:34px; margin-top:4px; }
+  canvas.chart{ width:100%; display:block; margin-top:8px; background:var(--panel2); border:1px solid var(--line); border-radius:8px;}
+  .chart-legend{ display:flex; gap:16px; font-size:11px; color:var(--muted); margin-top:8px;}
+  .chart-legend span{ display:inline-flex; align-items:center; gap:6px;}
+  .dot{ width:9px; height:9px; border-radius:2px; display:inline-block;}
+
+  .guide{ margin-top:18px; }
+  .guide-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:14px; }
+  .guide-step{ padding:14px; background:var(--panel2); border-radius:9px; }
+  .guide-step .n{ color:var(--solvent); font-family:'IBM Plex Mono', monospace; font-size:11px; }
+  .guide-step b{ display:block; margin-top:6px; color:#fff; font-size:13px; }
+  .guide-step p{ margin:5px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }
+
+  footer{ margin-top:22px; color:var(--muted); font-size:11px; text-align:center; }
+  @media (max-width:700px){
+    body{ padding:26px 16px 44px; }
+    .metric-grid,.chart-grid,.guide-grid,.stats-grid{ grid-template-columns:1fr; }
+    .metric{ min-height:0; }
+    .chart-copy{ min-height:0; }
+    .principle{ align-items:flex-start; border-radius:10px; }
+  }
+</style>
+</head>
+<body>
+<main class="page-shell">
+  <header class="hero">
+    <div class="eyebrow">Statistical Thermodynamics &mdash; Interactive</div>
+    <h1>Osmosis as a Chemical-Potential-Driven Flow</h1>
+    <p class="subtitle">Watch individual solvent particles cross a semipermeable membrane as mixing and pressure compete.</p>
+    <div class="principle">&Delta;G<sub>add</sub> &lt; 0 &nbsp;·&nbsp; a left-to-right crossing is favored</div>
+  </header>
+
+  <section class="workspace" aria-label="Interactive osmosis experiment">
+    <div class="panel simulation-card">
+      <h2>Live simulation</h2>
+      <div class="desc">Cyan solvent can cross the membrane. Amber solute stays on the right; the tube shows pressure building.</div>
+      <canvas id="simCanvas" height="360"></canvas>
+    </div>
+
+    <aside class="panel control-card">
+      <h2>Experiment controls</h2>
+      <div class="desc">Particles cross one at a time. Change one variable, then watch the direction and pressure readings respond.</div>
+      <div class="controls">
+        <div class="ctrl">
+          <label>Thermal energy · RT</label>
+          <input id="tempSlider" type="range" min="40" max="220" value="110">
+          <div class="val" id="tempVal">RT = 1.10</div>
+          <div class="help">Higher RT strengthens entropy-driven flow, speeds visible thermal motion, and requires more pressure to balance it.</div>
+        </div>
+        <div class="ctrl">
+          <label>Solute particles on the right</label>
+          <input id="soluteSlider" type="range" min="4" max="70" value="26">
+          <div class="val" id="soluteVal">N&#8347; = 26</div>
+        </div>
+        <div class="ctrl btnrow">
+          <button class="primary" id="playBtn">Pause</button>
+          <button id="resetBtn">Reset</button>
+        </div>
+      </div>
+      <div class="mode-note"><b>Stochastic simulation:</b> individual crossings may briefly move uphill, while the long-run distribution favors lower-free-energy states.</div>
+    </aside>
+  </section>
+
+  <section class="metric-grid" aria-label="Key readings">
+    <div class="metric flow">
+      <div class="k">Net flow</div>
+      <div class="v" id="statFlow">—</div>
+      <div class="hint">follows the chemical-potential difference</div>
+    </div>
+    <div class="metric delta">
+      <div class="k" id="deltaMuLabel">Instant insertion cost · |&Delta;G|</div>
+      <div class="v" id="statDMu">—</div>
+      <div class="hint">fluctuates around zero near balance</div>
+    </div>
+    <div class="metric pressure">
+      <div class="k">Osmotic pressure · &Pi;</div>
+      <div class="v" id="statPi">—</div>
+      <div class="hint">rises as the right side fills</div>
+    </div>
+  </section>
+
+  <section class="panel traces">
+    <h2>Stochastic history</h2>
+    <div class="desc">Individual moves can go uphill, but lower-free-energy states appear more often over time.</div>
+    <div class="chart-grid">
+      <div class="chart-block">
+        <div class="chart-title">Transfer cost</div>
+        <div class="chart-copy">The insertion cost fluctuates around zero near equilibrium.</div>
+        <canvas class="chart" id="muChart" height="150"></canvas>
+        <div class="chart-legend">
+          <span><i class="dot" style="background:var(--muL)"></i>zero reference</span>
+          <span><i class="dot" style="background:var(--muR)"></i>&Delta;G<sub>add</sub></span>
+        </div>
+      </div>
+      <div class="chart-block">
+        <div class="chart-title">Gibbs free energy</div>
+        <div class="chart-copy">The overall trend moves toward the favored state.</div>
+        <canvas class="chart" id="gChart" height="150"></canvas>
+        <div class="chart-legend"><span><i class="dot" style="background:var(--good)"></i>G(t), relative units</span></div>
+      </div>
+    </div>
+  </section>
+
+  <details class="disclosure">
+    <summary>Detailed readings</summary>
+    <div class="detail-body">
+      <div class="stats-grid">
+        <div class="stat"><div class="k">Solvent left · N<sub>L</sub></div><div class="v cyan" id="statNL">–</div></div>
+        <div class="stat"><div class="k">Solvent right · N<sub>R</sub></div><div class="v cyan" id="statNR">–</div></div>
+        <div class="stat"><div class="k">Mole fraction · x<sub>R</sub></div><div class="v" id="statX">–</div></div>
+        <div class="stat"><div class="k">&mu;<sub>L</sub> · reference</div><div class="v blue" id="statMuL">–</div></div>
+        <div class="stat"><div class="k" id="muRLabel">Instant insertion cost on the right</div><div class="v violet" id="statMuR">–</div></div>
+        <div class="stat"><div class="k">G(t) · relative</div><div class="v" id="statG">–</div></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="disclosure">
+    <summary>Advanced free-energy diagnostics</summary>
+    <div class="detail-body">
+      <div class="balance-card" aria-live="polite">
+        <div class="balance-head">
+          <h3>Add one solvent particle to the right</h3>
+          <div class="phase-multiplier" id="phaseMultiplier">configuration multiplier —</div>
+        </div>
+        <div class="balance-row"><span class="balance-label">mixing effect</span><span class="balance-axis"><span class="balance-bar mix" id="mixBar"></span></span><span class="balance-value" id="mixValue">—</span></div>
+        <div class="balance-row"><span class="balance-label">pressure effect</span><span class="balance-axis"><span class="balance-bar pressure" id="pressureBar"></span></span><span class="balance-value" id="pressureValue">—</span></div>
+        <div class="balance-row"><span class="balance-label">net &Delta;G</span><span class="balance-axis"><span class="balance-bar net" id="netBar"></span></span><span class="balance-value" id="netValue">—</span></div>
+        <div class="balance-caption" id="balanceCaption">—</div>
+        <div class="sanity" id="sanityPanel" hidden>
+          <span>Exact equilibrium: <strong id="exactEquilibrium">—</strong> · rolling sample: <strong id="sampleEquilibrium">—</strong></span>
+          <span class="sanity-badge" id="sanityBadge">warming up</span>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <section class="panel guide">
+    <h2>Three things to watch</h2>
+    <div class="guide-grid">
+      <div class="guide-step"><span class="n">01</span><b>Start with the flow</b><p>See which way the solvent moves before reading the numbers.</p></div>
+      <div class="guide-step"><span class="n">02</span><b>Follow the cost</b><p>Watch |&Delta;G| fluctuate near zero as pressure builds on the right.</p></div>
+      <div class="guide-step"><span class="n">03</span><b>Change the solute</b><p>Add more solute and compare the new equilibrium pressure.</p></div>
+    </div>
+  </section>
+
+  <footer>Reduced-unit teaching model · values illustrate the mechanism rather than SI calibration</footer>
+</main>
+
+<script>
+(function(){
+  const canvas = document.getElementById('simCanvas');
+  const ctx = canvas.getContext('2d');
+  const muChart = document.getElementById('muChart');
+  const muCtx = muChart.getContext('2d');
+  const gChart = document.getElementById('gChart');
+  const gCtx = gChart.getContext('2d');
+
+  function fitCanvas(c){
+    const rect = c.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    c.width = rect.width * dpr;
+    c.height = c.height ? c.height : 300; // keep attribute height baseline
+  }
+
+  // ----- Layout constants -----
+  let W, H;
+  const membraneFrac = 0.46; // membrane x position fraction
+  const tubeWidth = 26;
+
+  function resize(){
+    const rect = canvas.getBoundingClientRect();
+    W = canvas.width = rect.width;
+    H = canvas.height = 360;
+    [muChart, gChart].forEach(c=>{
+      const r = c.getBoundingClientRect();
+      c.width = r.width; c.height = 150;
+    });
+  }
+  window.addEventListener('resize', resize);
+
+  // ----- Simulation state -----
+  let particles = []; // {x,y,vx,vy,type:'solvent'|'solute', side:'L'|'R'}
+  let NL_init, NR_init, Ns;
+  let T = 1.10;
+  let running = true;
+  let muHist = []; // {t, muL, muR}
+  let gHist = [];
+  let nrSamples = [];
+  let tCounter = 0;
+
+  const tempSlider = document.getElementById('tempSlider');
+  const soluteSlider = document.getElementById('soluteSlider');
+  const tempVal = document.getElementById('tempVal');
+  const soluteVal = document.getElementById('soluteVal');
+  const playBtn = document.getElementById('playBtn');
+  const resetBtn = document.getElementById('resetBtn');
+
+  function membraneX(){ return W*membraneFrac; }
+  function leftBounds(){ return {x0:14, x1: membraneX()-6, y0:14, y1:H-14}; }
+  function rightBounds(){ return {x0: membraneX()+6, x1: W-14-tubeWidth-10, y0:14, y1:H-14}; }
+
+  let CAPACITY;      // rigid right-chamber capacity (independent constant, NOT tied to N_R,init)
+  const HEADROOM = 15; // how much the chamber can fill before it's "full" and Pi turns on
+  const kPi = 0.02;     // mechanical pressure per excess particle; independent of temperature
+  const TRANSFER_INTERVAL = 10; // one transfer proposal every 10 animation frames
+  let gTotal = 0;        // running integral G(t) = G(0) + sum (muR - muL) dN_R
+  let Ntotal;             // total solvent, conserved: NL(t) + NR(t) = Ntotal
+  let NR_particle;        // INTEGER solvent count on the right — Metropolis mode's ground truth,
+                          // advanced one particle at a time using EXACT discrete ΔG (no Stirling).
+
+  function initSim(){
+    NL_init = 55; NR_init = 30;
+    Ns = parseInt(soluteSlider.value);
+    T = parseInt(tempSlider.value)/100;
+    // Capacity is fixed once, independent of the dynamical variable N_R(t):
+    // the rigid body is sized to hold (initial occupancy + headroom) before anything spills into the tube.
+    CAPACITY = NR_init + Ns + HEADROOM;
+    Ntotal = NL_init + NR_init;
+    NR_particle = NR_init;
+    gTotal = 0;
+    particles = [];
+    const lb = leftBounds(), rb = rightBounds();
+    for(let i=0;i<NL_init;i++){
+      particles.push(randParticle('solvent','L', lb));
+    }
+    for(let i=0;i<NR_init;i++){
+      particles.push(randParticle('solvent','R', rb));
+    }
+    for(let i=0;i<Ns;i++){
+      particles.push(randParticle('solute','R', rb));
+    }
+    muHist = []; gHist = []; nrSamples = []; tCounter = 0;
+  }
+
+  function randParticle(type, side, b){
+    const thermalSpeed = Math.sqrt(T/1.10);
+    return {
+      x: b.x0 + Math.random()*(b.x1-b.x0),
+      y: b.y0 + Math.random()*(b.y1-b.y0),
+      vx: (Math.random()-0.5)*1.6*thermalSpeed,
+      vy: (Math.random()-0.5)*1.6*thermalSpeed,
+      type, side
+    };
+  }
+
+  function countSides(){
+    let NL=0, NR=0;
+    for(const p of particles) if(p.type==='solvent'){ if(p.side==='L') NL++; else NR++; }
+    return {NL, NR};
+  }
+
+  // ---- EXACT discrete free-energy differences (no Stirling / continuum approximation) ----
+  // Mixing entropy comes from S_mix = k_B ln[(N_R+N_s)! / (N_R! N_s!)] (lattice/combinatorial,
+  // computed exactly as an integer ratio — no large-N expansion, so no O(k_BT/N) truncation error).
+  // Pi(N) is already piecewise-linear in N, so a trapezoidal average over the unit step is exact.
+  function piOf(NR){
+    const excess = Math.max(0, NR + Ns - CAPACITY);
+    return kPi*excess;
+  }
+  // Exact cost of taking the (NR+1)-th solvent particle: F_R(NR+1) - F_R(NR)
+  function deltaG_R_add(NR){
+    const mixTerm = T*Math.log((NR+1)/(NR+Ns+1)); // exact finite difference of ln[(N+Ns)!/(N!Ns!)]
+    const piTerm = (piOf(NR)+piOf(NR+1))/2;        // exact for piecewise-linear Pi (trapezoid)
+    return mixTerm + piTerm;
+  }
+  // Exact cost of removing the NR-th solvent particle: F_R(NR-1) - F_R(NR) = -deltaG_R_add(NR-1)
+  function deltaG_R_remove(NR){
+    return -deltaG_R_add(NR-1);
+  }
+
+  // Exact finite-N equilibrium distribution for the stochastic model.
+  // Reconstruct F(N_R) from the same discrete ΔG used by the sampler, then
+  // compare the observed rolling mean with P(N_R) ∝ exp[-F(N_R)/T].
+  function equilibriumStats(){
+    const freeEnergy = new Array(Ntotal+1).fill(0);
+    for(let n=0;n<Ntotal;n++) freeEnergy[n+1] = freeEnergy[n] + deltaG_R_add(n);
+    const minF = Math.min(...freeEnergy);
+    const weights = freeEnergy.map(f=>Math.exp(-(f-minF)/Math.max(T,0.05)));
+    const Z = weights.reduce((a,b)=>a+b,0);
+    const mean = weights.reduce((sum,w,n)=>sum+n*w,0)/Z;
+    const variance = weights.reduce((sum,w,n)=>sum+(n-mean)*(n-mean)*w,0)/Z;
+    let modeN = 0;
+    for(let n=1;n<weights.length;n++) if(weights[n]>weights[modeN]) modeN=n;
+    return {mean, sd:Math.sqrt(variance), modeN};
+  }
+
+  function stepMetropolis(){
+    const lb = leftBounds(), rb = rightBounds();
+    let NR = NR_particle;
+    const thermalSpeed = Math.sqrt(T/1.10);
+
+    // Brownian-looking motion is visual only. Particles reflect inside their current
+    // chamber; thermodynamic transfer proposals are generated separately below.
+    for(const p of particles){
+      p.vx += (Math.random()-0.5)*0.5*thermalSpeed;
+      p.vy += (Math.random()-0.5)*0.5*thermalSpeed;
+      p.vx = Math.max(-2.2*thermalSpeed, Math.min(2.2*thermalSpeed, p.vx));
+      p.vy = Math.max(-2.2*thermalSpeed, Math.min(2.2*thermalSpeed, p.vy));
+      p.x += p.vx; p.y += p.vy;
+
+      const b = p.side==='L' ? lb : rb;
+      if(p.y < b.y0){ p.y = b.y0; p.vy*=-1; }
+      if(p.y > b.y1){ p.y = b.y1; p.vy*=-1; }
+      if(p.x < b.x0){ p.x = b.x0; p.vx*=-1; }
+      if(p.x > b.x1){ p.x = b.x1; p.vx*=-1; }
+    }
+
+    // Symmetric macrostate proposals: choose L→R or R→L with equal probability.
+    // Therefore q(reverse)=q(forward), and ordinary Metropolis acceptance enforces
+    // P(N_R) ∝ exp[-F(N_R)/T] without particle-count or chamber-width corrections.
+    const attemptsPerFrame = tCounter % TRANSFER_INTERVAL === 0 ? 1 : 0;
+    for(let attempt=0;attempt<attemptsPerFrame;attempt++){
+      const toRight = Math.random() < 0.5;
+      if(toRight && NR < Ntotal){
+        const dG = deltaG_R_add(NR);
+        if(Math.random() < Math.min(1,Math.exp(-dG/Math.max(T,0.05)))){
+          const candidates = particles.filter(p=>p.type==='solvent' && p.side==='L');
+          const mover = candidates.reduce((nearest,p)=>!nearest || p.x>nearest.x ? p : nearest,null);
+          if(mover){
+            mover.side='R';
+            mover.x=rb.x0+10;
+            mover.y=Math.max(rb.y0+4,Math.min(rb.y1-4,mover.y));
+            mover.vx=Math.abs(mover.vx)||0.6;
+            NR += 1;
+            gTotal += dG;
+          }
+        }
+      } else if(!toRight && NR > 0){
+        const dG = deltaG_R_remove(NR);
+        if(Math.random() < Math.min(1,Math.exp(-dG/Math.max(T,0.05)))){
+          const candidates = particles.filter(p=>p.type==='solvent' && p.side==='R');
+          const mover = candidates.reduce((nearest,p)=>!nearest || p.x<nearest.x ? p : nearest,null);
+          if(mover){
+            mover.side='L';
+            mover.x=lb.x1-10;
+            mover.y=Math.max(lb.y0+4,Math.min(lb.y1-4,mover.y));
+            mover.vx=-Math.abs(mover.vx||0.6);
+            NR -= 1;
+            gTotal += dG;
+          }
+        }
+      }
+    }
+
+    NR_particle = NR;
+    const NL = Ntotal-NR_particle;
+    const NRfinal = NR_particle;
+    const muR_exact = deltaG_R_add(NR_particle); // marginal cost of the next particle — the exact discrete mu
+    const Pi = piOf(NR_particle);
+    const xR = NR_particle/(NR_particle+Ns);
+
+    tCounter++;
+    if(tCounter % 12 === 0){
+      muHist.push({muL:0, muR: muR_exact});
+      gHist.push(gTotal);
+      nrSamples.push(NR_particle);
+      const MAXLEN = 240;
+      if(muHist.length>MAXLEN) muHist.shift();
+      if(gHist.length>MAXLEN) gHist.shift();
+      if(nrSamples.length>MAXLEN) nrSamples.shift();
+    }
+
+    return {NL, NR: NRfinal, muR: muR_exact, muL: 0, Pi, xR, G: gTotal};
+  }
+
+  function step(){
+    return stepMetropolis();
+  }
+
+  function drawSim(stateInfo){
+    ctx.clearRect(0,0,W,H);
+    const lb = leftBounds(), rb = rightBounds();
+    const mx = membraneX();
+
+    // liquid fill backgrounds
+    ctx.fillStyle = 'rgba(94,234,212,0.05)';
+    ctx.fillRect(lb.x0, lb.y0, lb.x1-lb.x0, lb.y1-lb.y0);
+    ctx.fillStyle = 'rgba(196,181,253,0.06)';
+    ctx.fillRect(rb.x0, rb.y0, rb.x1-rb.x0, rb.y1-rb.y0);
+
+    // chamber walls
+    ctx.strokeStyle = '#2c3e60'; ctx.lineWidth=1.5;
+    ctx.strokeRect(lb.x0, lb.y0, lb.x1-lb.x0, lb.y1-lb.y0);
+    ctx.strokeRect(rb.x0, rb.y0, rb.x1-rb.x0, rb.y1-rb.y0);
+
+    // membrane (dashed, porous)
+    ctx.strokeStyle = '#f0b429aa'; ctx.setLineDash([3,5]); ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.moveTo(mx, lb.y0-4); ctx.lineTo(mx, lb.y1+4); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // labels
+    ctx.fillStyle = '#7d90ad'; ctx.font = '11px IBM Plex Mono';
+    ctx.fillText('PURE SOLVENT · open, P₀', lb.x0, lb.y0-6);
+    ctx.fillText('SOLUTION · rigid + tube', rb.x0, rb.y0-6);
+
+    // particles
+    for(const p of particles){
+      ctx.beginPath();
+      if(p.type==='solvent'){
+        ctx.fillStyle = '#5eead4';
+        ctx.arc(p.x,p.y,3.1,0,Math.PI*2);
+      } else {
+        ctx.fillStyle = '#f0b429';
+        ctx.arc(p.x,p.y,4.4,0,Math.PI*2);
+      }
+      ctx.fill();
+    }
+
+    // capillary tube (attached to right chamber, shows Pi as liquid height)
+    const tubeX0 = rb.x1+10, tubeX1 = tubeX0+tubeWidth;
+    const tubeTop = 14, tubeBase = rb.y0; // tube sits atop right chamber
+    ctx.strokeStyle = '#2c3e60'; ctx.lineWidth=1.5;
+    ctx.strokeRect(tubeX0, tubeTop, tubeWidth, tubeBase-tubeTop);
+    const maxPi = 6.0;
+    const frac = Math.max(0, Math.min(1, stateInfo.Pi/maxPi));
+    const liquidH = frac*(tubeBase-tubeTop);
+    ctx.fillStyle = 'rgba(240,181,41,0.35)';
+    ctx.fillRect(tubeX0+1, tubeBase-liquidH, tubeWidth-2, liquidH);
+    ctx.fillStyle = '#7d90ad'; ctx.font='10px IBM Plex Mono';
+    ctx.save();
+    ctx.translate(tubeX1+4, tubeTop+10);
+    ctx.fillText('Π', 0, 0);
+    ctx.restore();
+  }
+
+  function drawLineChart(c, cx, series, opts){
+    const W2=c.width, H2=c.height;
+    cx.clearRect(0,0,W2,H2);
+    // gridlines
+    cx.strokeStyle = '#1c2740'; cx.lineWidth=1;
+    for(let i=1;i<4;i++){
+      const y = H2*i/4;
+      cx.beginPath(); cx.moveTo(0,y); cx.lineTo(W2,y); cx.stroke();
+    }
+    if(series[0].data.length<2) return;
+    let allVals=[];
+    series.forEach(s=>s.data.forEach(v=>allVals.push(v)));
+    let min = Math.min(...allVals, opts.forceMin ?? Infinity);
+    let max = Math.max(...allVals, opts.forceMax ?? -Infinity);
+    if(min===max){ min-=1; max+=1; }
+    const pad = (max-min)*0.12;
+    min-=pad; max+=pad;
+
+    series.forEach(s=>{
+      cx.strokeStyle = s.color; cx.lineWidth=2;
+      cx.beginPath();
+      s.data.forEach((v,i)=>{
+        const x = (i/(s.data.length-1))*W2;
+        const y = H2 - ((v-min)/(max-min))*H2;
+        if(i===0) cx.moveTo(x,y); else cx.lineTo(x,y);
+      });
+      cx.stroke();
+    });
+
+    // zero line if in range
+    if(opts.zeroLine && min<0 && max>0){
+      const y0 = H2 - ((0-min)/(max-min))*H2;
+      cx.strokeStyle='#3a4c70'; cx.setLineDash([2,3]); cx.lineWidth=1;
+      cx.beginPath(); cx.moveTo(0,y0); cx.lineTo(W2,y0); cx.stroke();
+      cx.setLineDash([]);
+    }
+  }
+
+  function fmt(v, d=3){ return (v>=0?'+':'') + v.toFixed(d); }
+
+  function setSignedBar(id, value, scale){
+    const bar = document.getElementById(id);
+    const width = Math.min(48,48*Math.abs(value)/Math.max(scale,1e-9));
+    bar.style.left = value < 0 ? `${50-width}%` : '50%';
+    bar.style.width = `${width}%`;
+  }
+
+  function updateFreeEnergyLedger(info){
+    const n = Math.max(0,Math.min(Ntotal,Math.round(info.NR)));
+    const multiplier = (n+Ns+1)/(n+1);
+    const mix = -T*Math.log(multiplier);
+    const pressure = (piOf(n)+piOf(n+1))/2;
+    const net = mix+pressure;
+    const scale = Math.max(Math.abs(mix),Math.abs(pressure),Math.abs(net),0.05);
+
+    document.getElementById('phaseMultiplier').textContent =
+      `Ωnew / Ωold = ${multiplier.toFixed(3)}×`;
+    document.getElementById('mixValue').textContent = fmt(mix);
+    document.getElementById('pressureValue').textContent = fmt(pressure);
+    document.getElementById('netValue').textContent = fmt(net);
+    setSignedBar('mixBar',mix,scale);
+    setSignedBar('pressureBar',pressure,scale);
+    setSignedBar('netBar',net,scale);
+
+    const caption = document.getElementById('balanceCaption');
+    if(net < -0.015){
+      caption.innerHTML = '&Delta;G<sub>add</sub> &lt; 0: adding solvent on the right is favored; net flow is left &rarr; right.';
+    } else if(net > 0.015){
+      caption.innerHTML = '&Delta;G<sub>add</sub> &gt; 0: removing solvent from the right is favored; net flow is right &rarr; left.';
+    } else {
+      caption.innerHTML = '&Delta;G<sub>add</sub> &asymp; 0: mixing gain and pressure cost balance; only equilibrium fluctuations remain.';
+    }
+
+    const sanityPanel = document.getElementById('sanityPanel');
+    sanityPanel.hidden = false;
+    const exact = equilibriumStats();
+    const sampleMean = nrSamples.length ? nrSamples.reduce((a,b)=>a+b,0)/nrSamples.length : NaN;
+    document.getElementById('exactEquilibrium').textContent =
+      `⟨Nᵣ⟩ = ${exact.mean.toFixed(1)} ± ${exact.sd.toFixed(1)} (mode ${exact.modeN})`;
+    document.getElementById('sampleEquilibrium').textContent =
+      Number.isFinite(sampleMean) ? `⟨Nᵣ⟩ = ${sampleMean.toFixed(1)} (${nrSamples.length} samples)` : 'waiting';
+    const badge = document.getElementById('sanityBadge');
+    const warmed = nrSamples.length >= 60;
+    const consistent = warmed && Math.abs(sampleMean-exact.mean) <= exact.sd;
+    badge.classList.toggle('pass',consistent);
+    badge.textContent = !warmed ? 'warming up' : consistent ? '✓ consistent with equilibrium' : 'still converging';
+  }
+
+  function updateStats(info){
+    const drive = info.muR - info.muL;
+    const flow = Math.abs(drive) < 0.01 ? 'Balanced' : (drive < 0 ? 'Left → Right' : 'Right → Left');
+    document.getElementById('statFlow').textContent = flow;
+    document.getElementById('statNL').textContent = info.NL;
+    document.getElementById('statNR').textContent = info.NR;
+    document.getElementById('statX').textContent = info.xR.toFixed(3);
+    document.getElementById('statPi').textContent = info.Pi.toFixed(3);
+    document.getElementById('statMuL').textContent = '0.000';
+    document.getElementById('statMuR').textContent = fmt(info.muR);
+    document.getElementById('statDMu').textContent = Math.abs(info.muL-info.muR).toFixed(3);
+    document.getElementById('statG').textContent = fmt(info.G, 2);
+    updateFreeEnergyLedger(info);
+  }
+
+  function loop(){
+    if(running){
+      const info = step();
+      drawSim(info);
+      updateStats(info);
+      drawLineChart(muChart, muCtx, [
+        {data: muHist.map(h=>h.muL), color:'#7dd3fc'},
+        {data: muHist.map(h=>h.muR), color:'#c4b5fd'}
+      ], {zeroLine:true});
+      drawLineChart(gChart, gCtx, [
+        {data: gHist, color:'#5eead4'}
+      ], {});
+    }
+    requestAnimationFrame(loop);
+  }
+
+  tempSlider.addEventListener('input', ()=>{
+    T = parseInt(tempSlider.value)/100;
+    tempVal.textContent = 'RT = ' + T.toFixed(2);
+  });
+  soluteSlider.addEventListener('input', ()=>{
+    soluteVal.textContent = 'N\u209B = ' + soluteSlider.value;
+  });
+  playBtn.addEventListener('click', ()=>{
+    running = !running;
+    playBtn.textContent = running ? 'Pause' : 'Resume';
+  });
+  resetBtn.addEventListener('click', ()=>{
+    resize();
+    initSim();
+  });
+
+  // init
+  resize();
+  initSim();
+  tempVal.textContent = 'RT = ' + T.toFixed(2);
+  soluteVal.textContent = 'N\u209B = ' + soluteSlider.value;
+  requestAnimationFrame(loop);
+})();
+</script>
+
+</body>
+</html>

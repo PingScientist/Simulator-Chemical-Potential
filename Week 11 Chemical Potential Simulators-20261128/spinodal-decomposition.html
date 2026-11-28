@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same initial mixture, different free energies</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --background: #0b1220;
+    --surface: #142035;
+    --border: #344662;
+    --text: #f5f7fc;
+    --muted: #c0ccdd;
+    --blue: #1765df;
+    --center: #faf8f0;
+    --orange: #f07813;
+    --accent: #91dcff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 30px 20px;
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  main { max-width: 1500px; margin: 0 auto; }
+  h1 { margin: 0; font-size: clamp(28px, 3.1vw, 46px); line-height: 1.12; letter-spacing: -.025em; }
+  .intro { margin: 9px 0 0; color: var(--muted); font-size: clamp(17px, 1.45vw, 21px); line-height: 1.45; }
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 14px 22px; margin: 20px 0 18px;
+  }
+  .actions, .display-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  button, select {
+    font: inherit; font-size: 18px; min-height: 46px; border: 1px solid #657994;
+    border-radius: 7px; padding: 10px 16px; color: var(--text); background: #1b2b44;
+  }
+  button { cursor: pointer; font-weight: 700; }
+  button:hover { background: #2b4161; }
+  button:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .primary { min-width: 110px; color: #071725; background: var(--accent); border-color: var(--accent); }
+  .primary:hover { background: #b8eaff; }
+  .primary.running { background: #f5c07c; border-color: #f5c07c; }
+  .time { margin-left: 5px; font-size: 18px; color: var(--muted); white-space: nowrap; }
+  output, .value, .ticks { font-variant-numeric: tabular-nums; }
+  .time output { color: var(--text); font-weight: 700; }
+  label { color: var(--muted); font-size: 18px; }
+  select { max-width: 100%; }
+  .comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; }
+  .panel { min-width: 0; }
+  h2 { font-size: clamp(20px, 1.75vw, 25px); line-height: 1.25; margin: 0 0 8px; min-height: 2.5em; }
+  .canvas-wrap { width: min(100%, 560px, max(240px, calc(100vh - 350px))); margin: 0 auto; }
+  canvas {
+    display: block; width: 100%; height: auto; aspect-ratio: 1;
+    border: 2px solid #73859e; border-radius: 3px;
+    image-rendering: pixelated; background: var(--center);
+  }
+  .readings {
+    display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 16px;
+    margin-top: 10px; font-size: 18px; line-height: 1.35; color: var(--muted);
+  }
+  .value { font-weight: 700; color: var(--text); }
+  .saturated .value { color: #ffc785; }
+  .model { margin: 14px 0 0; text-align: center; }
+  .model-title { color: var(--muted); font-size: 18px; margin-bottom: 5px; }
+  .equation { color: var(--text); font-family: Georgia, "Times New Roman", serif; font-size: clamp(25px, 2.4vw, 36px); line-height: 1.25; }
+  .equation + .equation { margin-top: 4px; }
+  .legend { max-width: 940px; margin: 20px auto 0; }
+  .legend-header { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px 14px; font-size: 18px; line-height: 1.4; margin-bottom: 9px; }
+  .legend-header strong { color: var(--accent); }
+  .legend-labels, .ticks { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; font-size: 18px; }
+  .legend-labels :nth-child(2), .ticks :nth-child(2) { text-align: center; }
+  .legend-labels :last-child, .ticks :last-child { text-align: right; }
+  .legend-labels { margin-bottom: 5px; }
+  .colorbar { height: 20px; border-radius: 3px; border: 1px solid #728198; background: linear-gradient(90deg, var(--blue), var(--center) 50%, var(--orange)); }
+  .ticks { margin-top: 5px; color: var(--muted); }
+  .scale-note { margin: 9px 0 0; color: var(--muted); font-size: 16px; line-height: 1.45; }
+  .saturation-note { margin: 8px 0 0; text-align: center; color: #ffc785; font-size: 16px; }
+  .model-info { max-width: 940px; margin: 16px auto 0; border-top: 1px solid var(--border); color: var(--muted); font-size: 15px; line-height: 1.5; }
+  .model-info summary { padding: 10px 0; min-height: 44px; cursor: pointer; font-size: 16px; }
+  .model-info p { margin: 6px 0 10px; }
+  .detail-readings { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  @media (max-width: 780px) {
+    body { padding: 20px 16px; }
+    .toolbar { align-items: flex-start; }
+    .comparison { grid-template-columns: 1fr; gap: 26px; }
+    h2 { min-height: 0; }
+    .canvas-wrap { width: min(100%, 480px); }
+    .display-controls { width: 100%; }
+    .display-controls select { flex: 1; min-width: 0; }
+    .equation { font-size: clamp(25px, 4.8vw, 34px); }
+  }
+  @media (max-width: 430px) {
+    .time { display: block; width: 100%; margin: 0; }
+    .readings, .legend-header, .legend-labels, .ticks { font-size: 16px; }
+    select { font-size: 16px; padding-left: 9px; padding-right: 9px; }
+    .display-controls { gap: 7px; }
+    .display-controls label { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Same initial mixture, different free energies</h1>
+    <p class="intro">Both panels follow chemical-potential gradients. Different free energies give different evolution.</p>
+  </header>
+
+  <div class="toolbar" aria-label="Simulation and display controls">
+    <div class="actions">
+      <button type="button" class="primary" id="startBtn" onclick="toggleSimulation()">Start</button>
+      <button type="button" id="resetBtn" onclick="initSimulation()">Reset</button>
+      <span class="time">Time <output id="timeValue">0.00</output> <small>(reduced units)</small></span>
+    </div>
+    <div class="display-controls">
+      <label for="displayMode">Color scale</label>
+      <select id="displayMode" onchange="setDisplayMode(this.value)">
+        <option value="amplified" selected>Initial fluctuations</option>
+        <option value="full">Phase separation</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="comparison">
+    <section class="panel" aria-labelledby="mixingHeading">
+      <h2 id="mixingHeading">Mixing: concentration fluctuations decay</h2>
+      <div class="canvas-wrap">
+        <canvas id="fickCanvas" width="100" height="100" role="img" aria-label="Mixing composition field. Blue indicates negative phi, orange positive phi, and light color phi near zero.">
+          Composition field for ordinary diffusion.
+        </canvas>
+        <div class="readings">
+          <span>Mean φ: <output class="value" id="meanFick">0.000000</output></span>
+        </div>
+      </div>
+      <div class="model">
+        <div class="model-title">Convex free energy</div>
+        <div class="equation">μ = φ</div>
+        <div class="equation">J = −D ∇φ</div>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="demixingHeading">
+      <h2 id="demixingHeading">Demixing: composition differences develop</h2>
+      <div class="canvas-wrap">
+        <canvas id="chCanvas" width="100" height="100" role="img" aria-label="Demixing composition field with double-well free energy, using exactly the same color scale as the mixing field.">
+          Composition field for Cahn–Hilliard evolution.
+        </canvas>
+        <div class="readings">
+          <span>Mean φ: <output class="value" id="meanCH">0.000000</output></span>
+        </div>
+      </div>
+      <div class="model">
+        <div class="model-title">Double-well free energy</div>
+        <div class="equation">μ = φ³ − φ − κ∇²φ</div>
+        <div class="equation">J = −M ∇μ</div>
+      </div>
+    </section>
+  </div>
+
+  <section class="legend" aria-label="Shared fixed color scale for both composition fields">
+    <div class="legend-header">
+      <span><strong id="scaleTitle">Initial fluctuations</strong></span>
+      <span id="rangeLabel">Shared range: −0.05 ≤ φ ≤ +0.05</span>
+    </div>
+    <div class="legend-labels">
+      <span>B-rich ←</span><span>mixed</span><span>→ A-rich</span>
+    </div>
+    <div class="colorbar" role="img" aria-label="Shared diverging color scale: blue at the negative limit, light at zero, orange at the positive limit."></div>
+    <div class="ticks"><span id="negativeTick">−0.05</span><span>φ = 0</span><span id="positiveTick">+0.05</span></div>
+    <p class="saturation-note" id="saturationNote" hidden>Endpoint colors are saturated outside the displayed range.</p>
+    <p class="sr-only" id="scaleNote">Only the colors are magnified; the small physical fluctuations are unchanged. Values outside this range use saturated endpoint colors.</p>
+    <p class="sr-only" id="statusText" role="status" aria-live="polite">Paused at the initial state. Predict the outcome, then press Start.</p>
+  </section>
+  <details class="model-info">
+    <summary>Model and display details</summary>
+    <p>φ is a rescaled composition order parameter. Negative values indicate relatively more B and positive values relatively more A. The values ±1 are preferred bulk values, not hard bounds.</p>
+    <p>The initial-fluctuation view uses ±0.05, giving 20 times the color sensitivity of the phase-separation view (±1). Only the display changes; the physical field values do not.</p>
+    <p>Color saturation counts grid cells outside the displayed range. It is not a particle fraction or an error estimate.</p>
+    <div class="detail-readings">
+      <span id="clipFickWrap">Mixing cells beyond scale: <output class="value" id="clipFick">0.0%</output></span>
+      <span id="clipCHWrap">Demixing cells beyond scale: <output class="value" id="clipCH">0.0%</output></span>
+    </div>
+    <p>Both panels start from the same mean-centered random field. Periodic boundaries · Δx = 1 · Δt = 0.01 · D = M = κ = 1. Time and fields are in reduced units.</p>
+  </details>
+</main>
+
+<script>
+"use strict";
+// Numerical model preserved from the supplied demonstration.
+const N = 100;
+const dt = 0.01;
+const D = 1.0;
+const M = 1.0;
+const kappa = 1.0;
+
+let phiFick = new Float32Array(N * N);
+let phiCH = new Float32Array(N * N);
+let muCH = new Float32Array(N * N);
+const nextPhiFick = new Float32Array(N * N);
+const nextPhiCH = new Float32Array(N * N);
+let isRunning = false;
+let animFrameId = null;
+let stepCount = 0;
+let displayMode = "amplified";
+
+const canvasFick = document.getElementById("fickCanvas");
+const ctxFick = canvasFick.getContext("2d");
+const canvasCH = document.getElementById("chCanvas");
+const ctxCH = canvasCH.getContext("2d");
+const imgDataFick = ctxFick.createImageData(N, N);
+const imgDataCH = ctxCH.createImageData(N, N);
+
+const BLUE = [23, 101, 223];
+const CENTER = [250, 248, 240];
+const ORANGE = [240, 120, 19];
+
+function laplacian(arr, i) {
+  const x = i % N;
+  const y = Math.floor(i / N);
+  const left = y * N + (x === 0 ? N - 1 : x - 1);
+  const right = y * N + (x === N - 1 ? 0 : x + 1);
+  const up = (y === 0 ? N - 1 : y - 1) * N + x;
+  const down = (y === N - 1 ? 0 : y + 1) * N + x;
+  return arr[left] + arr[right] + arr[up] + arr[down] - 4.0 * arr[i];
+}
+
+function meanOf(arr) {
+  let sum = 0;
+  for (let i = 0; i < arr.length; i++) sum += arr[i];
+  return sum / arr.length;
+}
+
+function formatMean(value) {
+  return Math.abs(value) < 0.0000005 ? "0.000000" : value.toFixed(6);
+}
+
+function initSimulation() {
+  // Reset is deliberately paused, so the initial state can be discussed first.
+  isRunning = false;
+  cancelAnimationFrame(animFrameId);
+  animFrameId = null;
+  stepCount = 0;
+
+  // Original perturbation scale: uniform noise of width 0.1, not amplified.
+  for (let i = 0; i < N * N; i++) {
+    phiFick[i] = (Math.random() - 0.5) * 0.1;
+  }
+  const mean = meanOf(phiFick);
+  let pivot = 0;
+  for (let i = 0; i < N * N; i++) {
+    phiFick[i] -= mean;
+    if (Math.abs(phiFick[i]) < Math.abs(phiFick[pivot])) pivot = i;
+  }
+  // Correct Float32 rounding residue without rescaling the physical field.
+  // The change to this one near-zero entry is only at roundoff scale.
+  const residue = meanOf(phiFick) * phiFick.length;
+  phiFick[pivot] -= residue;
+  phiCH.set(phiFick);
+  muCH.fill(0);
+
+  displayMode = "amplified";
+  document.getElementById("displayMode").value = displayMode;
+  updateScaleLabels();
+  updateRunControls();
+  document.getElementById("statusText").textContent =
+    "Paused at the initial state. Predict the outcome, then press Start.";
+  render();
+}
+
+function step() {
+  // Preserve the original 10 numerical time steps per animation frame.
+  for (let iter = 0; iter < 10; iter++) {
+    for (let i = 0; i < N * N; i++) {
+      nextPhiFick[i] = phiFick[i] + dt * D * laplacian(phiFick, i);
+    }
+    phiFick.set(nextPhiFick);
+
+    for (let i = 0; i < N * N; i++) {
+      const p = phiCH[i];
+      muCH[i] = p * p * p - p - kappa * laplacian(phiCH, i);
+    }
+    for (let i = 0; i < N * N; i++) {
+      nextPhiCH[i] = phiCH[i] + dt * M * laplacian(muCH, i);
+    }
+    phiCH.set(nextPhiCH);
+    stepCount++;
+  }
+}
+
+// A single fixed diverging mapping is shared by both panels.
+// No automatic range adjustment and no changes to simulation values.
+function writeColor(data, offset, value, limit) {
+  const signed = Math.max(-1, Math.min(1, value / limit));
+  const endpoint = signed < 0 ? BLUE : ORANGE;
+  const amount = Math.abs(signed);
+  data[offset] = Math.round(CENTER[0] + amount * (endpoint[0] - CENTER[0]));
+  data[offset + 1] = Math.round(CENTER[1] + amount * (endpoint[1] - CENTER[1]));
+  data[offset + 2] = Math.round(CENTER[2] + amount * (endpoint[2] - CENTER[2]));
+  data[offset + 3] = 255;
+}
+
+function render() {
+  const limit = displayMode === "amplified" ? 0.05 : 1.0;
+  let clippedFick = 0;
+  let clippedCH = 0;
+  for (let i = 0; i < N * N; i++) {
+    writeColor(imgDataFick.data, i * 4, phiFick[i], limit);
+    writeColor(imgDataCH.data, i * 4, phiCH[i], limit);
+    if (Math.abs(phiFick[i]) > limit) clippedFick++;
+    if (Math.abs(phiCH[i]) > limit) clippedCH++;
+  }
+  ctxFick.putImageData(imgDataFick, 0, 0);
+  ctxCH.putImageData(imgDataCH, 0, 0);
+  document.getElementById("meanFick").textContent = formatMean(meanOf(phiFick));
+  document.getElementById("meanCH").textContent = formatMean(meanOf(phiCH));
+  document.getElementById("timeValue").textContent = (stepCount * dt).toFixed(2);
+  document.getElementById("clipFick").textContent = (100 * clippedFick / phiFick.length).toFixed(1) + "%";
+  document.getElementById("clipCH").textContent = (100 * clippedCH / phiCH.length).toFixed(1) + "%";
+  document.getElementById("clipFickWrap").classList.toggle("saturated", clippedFick > 0);
+  document.getElementById("clipCHWrap").classList.toggle("saturated", clippedCH > 0);
+  document.getElementById("saturationNote").hidden = clippedFick === 0 && clippedCH === 0;
+}
+
+function updateScaleLabels() {
+  const amplified = displayMode === "amplified";
+  const end = amplified ? "0.05" : "1";
+  document.getElementById("scaleTitle").textContent = amplified
+    ? "Initial fluctuations"
+    : "Phase separation";
+  document.getElementById("rangeLabel").textContent = "Shared range: −" + end + " ≤ φ ≤ +" + end;
+  document.getElementById("negativeTick").textContent = "−" + end;
+  document.getElementById("positiveTick").textContent = "+" + end;
+  document.getElementById("scaleNote").textContent = amplified
+    ? "Only the colors are magnified; the small physical fluctuations are unchanged. Values outside this range use saturated endpoint colors."
+    : "The same fixed full-range scale is used on both panels. Values beyond ±1 use saturated endpoint colors; the field values are not clipped.";
+}
+
+function setDisplayMode(mode) {
+  if (mode !== "amplified" && mode !== "full") return;
+  displayMode = mode;
+  document.getElementById("displayMode").value = mode;
+  updateScaleLabels();
+  render();
+  document.getElementById("statusText").textContent =
+    "Display scale changed only. The simulation field and time are unchanged.";
+}
+
+function updateRunControls() {
+  const button = document.getElementById("startBtn");
+  button.textContent = isRunning ? "Pause" : (stepCount === 0 ? "Start" : "Resume");
+  button.classList.toggle("running", isRunning);
+  button.setAttribute("aria-pressed", String(isRunning));
+}
+
+function animate() {
+  if (!isRunning) return;
+  step();
+  render();
+  animFrameId = requestAnimationFrame(animate);
+}
+
+function toggleSimulation() {
+  isRunning = !isRunning;
+  updateRunControls();
+  document.getElementById("statusText").textContent = isRunning
+    ? "Running. Compare the two composition fields; their mean compositions remain conserved."
+    : "Paused. You can change the display scale without changing the physical state.";
+  if (isRunning) animate();
+  else {
+    cancelAnimationFrame(animFrameId);
+    animFrameId = null;
+  }
+}
+
+window.addEventListener("load", initSimulation);
+</script>
+</body>
+</html>

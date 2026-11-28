@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'">
+<title>Water follows chemical potential — a pulvinus schematic</title>
+<style>
+:root{color-scheme:light;--ink:#23313b;--muted:#697780;--line:#dbe3e6;--water:#149bb2;--upper:#8365bc;--lower:#2779b8;--mix:#bba4da;--pressure:#e7b954;--k:#d88b1c;--cl:#d35e86}
+*{box-sizing:border-box}body{margin:0;padding:32px 30px 24px;background:#f7f8f6;color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1100px;margin:auto}h1,h2,p{margin:0}header{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:20px}h1{font-size:clamp(26px,3.3vw,37px);font-weight:600;letter-spacing:-.035em;line-height:1.2}.subtitle{font-size:13px;color:var(--muted);margin-top:8px}.buttons{display:flex;gap:8px;flex-shrink:0}button{border:1px solid #c8d3d7;border-radius:7px;padding:9px 15px;color:var(--ink);background:white;font:500 13px system-ui;cursor:pointer}button:hover{background:#edf5f6}button:focus-visible,summary:focus-visible{outline:2px solid var(--water);outline-offset:4px}button:disabled{opacity:.5;cursor:default}.board{background:white;border:1px solid var(--line);border-radius:15px;padding:22px 26px}.stage{display:flex;justify-content:space-between;align-items:center;gap:18px;padding-bottom:14px;border-bottom:1px solid var(--line)}.stage-name{font-size:14px;font-weight:600;display:flex;align-items:center;gap:9px}.stage-dot{height:8px;width:8px;border-radius:50%;background:var(--water)}.stage.energy .stage-dot{background:#ca8d1e}.stage.energy .stage-name{color:#9c6c11}.progress{height:3px;width:180px;background:#e5edef;overflow:hidden;border-radius:5px}.progress i{display:block;background:var(--water);height:100%;width:0}.stage.energy .progress i{background:#c99b3f}.main-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(350px,1fr);gap:25px;align-items:center;padding:12px 0 10px}.drawing{min-width:0}svg{width:100%;height:auto;display:block;overflow:visible}.figure-caption{text-align:center;color:var(--muted);font-size:11px;margin-top:-5px}.physics{min-width:0}.equation{font-family:Georgia,"Times New Roman",serif;font-size:clamp(21px,2.5vw,29px);text-align:center;padding:2px 0 13px;white-space:nowrap}.equation .mix{color:#8a67ae}.equation .pressure{color:#b28528}.principle{text-align:center;color:var(--water);font-size:13px;margin-bottom:20px}.axis-labels{display:grid;grid-template-columns:65px 1fr 66px;gap:9px;color:var(--muted);font-size:10px;margin-bottom:2px}.ticks{display:flex;justify-content:space-between}.mu-row{display:grid;grid-template-columns:65px 1fr 66px;column-gap:9px;align-items:center;padding:9px 0}.mu-name{font-weight:600;font-size:12px}.mu-name.upper{color:var(--upper)}.mu-name.lower{color:var(--lower)}.mu-name.external{color:#687780}.mu-track{height:15px;background:#f1f3f4;position:relative;border-radius:3px}.mu-track::after{content:"";position:absolute;top:-3px;bottom:-3px;left:50%;width:1px;background:#96a3ac}.term{position:absolute;top:1px;height:13px;border-radius:2px}.term.mix{background:var(--mix)}.term.pressure{background:var(--pressure)}.mu-dot{position:absolute;width:8px;height:8px;border-radius:50%;top:4px;margin-left:-4px;background:var(--water);box-shadow:0 0 0 2px white;z-index:3}.external-mark{position:absolute;top:-4px;bottom:-4px;border-left:1px dashed #7f939d;z-index:2}.mu-value{font-size:14px;font-variant-numeric:tabular-nums;text-align:right}.parts{grid-column:2/4;font-size:11px;color:var(--muted);margin-top:5px;font-variant-numeric:tabular-nums}.mu-legend{display:flex;gap:13px;flex-wrap:wrap;color:var(--muted);font-size:10.5px;margin-top:8px}.mu-legend span{display:flex;gap:5px;align-items:center}.swatch{width:10px;height:8px;border-radius:2px;display:inline-block}.zero-note{color:var(--muted);font-size:10.5px;margin-top:7px}.readings{width:100%;border-collapse:collapse;font-size:12px;margin-top:19px;font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid #e7ecee;padding:7px 5px}th{font-size:10.5px;color:var(--muted);font-weight:500}th:first-child,td:first-child{text-align:left}td:first-child{font-weight:600}td.u{color:var(--upper)}td.l{color:var(--lower)}td.e{color:#687780}.flow-note{font-size:11.5px;color:var(--water);line-height:1.65;min-height:43px;margin-top:12px}.message{padding-top:13px;border-top:1px solid var(--line);font-size:14px;min-height:57px;line-height:1.65}.message strong{font-weight:600}.legend{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin:14px 0 0}.particle{display:inline-block;height:7px;width:7px;border-radius:50%;margin-right:4px}.diamond{border-radius:0;transform:rotate(45deg)}details{margin-top:17px;color:var(--muted);font-size:12px}summary{cursor:pointer;display:list-item;width:fit-content;font-size:12px}details .body{padding:7px 0 0;line-height:1.7}details p{margin-top:7px}.formula{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;overflow-wrap:anywhere}.integrity{font-size:11px;color:#648177;margin-top:10px}.detail-table{width:100%;border-collapse:collapse;margin:8px 0;max-width:620px;font-size:11px}.detail-table th,.detail-table td{padding:4px 7px}footer{font-size:10.5px;color:var(--muted);margin-top:16px;text-align:center}
+@media(max-width:850px){body{padding:23px 16px}.board{padding:18px}.main-grid{gap:15px;grid-template-columns:1fr 1fr}.equation{font-size:21px}.mu-row,.axis-labels{grid-template-columns:52px 1fr 54px;gap:6px}.mu-value{font-size:12px}.readings{font-size:11px}.readings th{font-size:9.5px}}
+@media(max-width:650px){header{align-items:flex-start;gap:12px}h1{font-size:27px}.buttons{flex-direction:column;gap:5px}button{padding:7px 12px}.main-grid{grid-template-columns:1fr}.drawing{max-width:430px;width:100%;margin:auto}.physics{padding:12px 3px}.equation{font-size:27px}.progress{width:110px}.stage{gap:8px}.stage-name{font-size:12px}.message{font-size:13px}.readings{font-size:12px}.readings th{font-size:11px}.mu-row,.axis-labels{grid-template-columns:65px 1fr 65px}}
+</style>
+</head>
+<body>
+<main>
+  <header><div><h1>Water follows chemical potential.</h1><p class="subtitle">A pulvinus cross-section · ions, osmosis and turgor</p></div><div class="buttons"><button id="replayBtn">Replay</button><button id="pauseBtn">Pause</button></div></header>
+  <section class="board" aria-label="Automatic osmosis demonstration">
+    <div id="stage" class="stage"><div class="stage-name"><span class="stage-dot"></span><span id="stageLabel">Balanced</span></div><div class="progress" role="progressbar" aria-label="Automatic cycle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="progressFill"></i></div></div>
+    <div class="main-grid">
+      <div class="drawing">
+        <svg id="diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 490" role="img" aria-label="Upper cells swell and lower cells shrink as ions and water redistribute, then recover automatically">
+          <defs><marker id="arrowhead" markerWidth="8" markerHeight="8" refX="5.5" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L6 3 L0 6" fill="#149bb2"/></marker></defs>
+          <text x="240" y="28" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="600" fill="#8365bc">Upper cells</text>
+          <circle cx="240" cy="242" r="184" fill="#eff9fa" stroke="#3e4d54" stroke-width="2.6"/>
+          <g id="initialOutlines"></g><g id="cells"></g><g id="particles"></g>
+          <circle cx="240" cy="242" r="40" fill="#c4e8ed" stroke="#617f88" stroke-width="2"/>
+          <text x="240" y="239" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#53717a">vascular</text><text x="240" y="253" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#53717a">core</text>
+          <g id="waterArrows"></g>
+          <text id="upperVolume" x="240" y="49" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#8365bc">initial size</text>
+          <text x="240" y="452" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="600" fill="#2779b8">Lower cells</text>
+          <text id="lowerVolume" x="240" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#2779b8">initial size</text>
+          <text x="62" y="212" text-anchor="middle" transform="rotate(-90 62 212)" font-family="system-ui,sans-serif" font-size="10" fill="#607f86">shared extracellular fluid</text>
+        </svg>
+        <p class="figure-caption">Dashed outlines: initial sizes. Cross-section area represents volume.</p>
+      </div>
+      <div class="physics">
+        <div class="equation">μ<sub>w</sub> − μ<sub>w</sub>⁰ = <span class="mix">RT ln x<sub>w</sub></span> + <span class="pressure">V̄<sub>w</sub>P</span></div>
+        <p class="principle">Passive water flow: higher μ → lower μ</p>
+        <div class="axis-labels"><span>Water μ</span><div class="ticks"><span>−24</span><span>0</span><span>+24</span></div><span style="text-align:right">J mol⁻¹</span></div>
+        <div id="uRow" class="mu-row"><span class="mu-name upper">Upper</span><div class="mu-track"><i id="uMix" class="term mix"></i><i id="uPressure" class="term pressure"></i><i class="external-mark"></i><i id="uDot" class="mu-dot"></i></div><span id="uMu" class="mu-value">—</span><span id="uParts" class="parts"></span></div>
+        <div id="lRow" class="mu-row"><span class="mu-name lower">Lower</span><div class="mu-track"><i id="lMix" class="term mix"></i><i id="lPressure" class="term pressure"></i><i class="external-mark"></i><i id="lDot" class="mu-dot"></i></div><span id="lMu" class="mu-value">—</span><span id="lParts" class="parts"></span></div>
+        <div id="eRow" class="mu-row"><span class="mu-name external">Fluid</span><div class="mu-track"><i id="eMix" class="term mix"></i><i id="ePressure" class="term pressure"></i><i class="external-mark"></i><i id="eDot" class="mu-dot"></i></div><span id="eMu" class="mu-value">—</span><span id="eParts" class="parts"></span></div>
+        <div class="mu-legend"><span><i class="swatch" style="background:var(--mix)"></i>mixing</span><span><i class="swatch" style="background:var(--pressure)"></i>pressure</span><span><i class="swatch" style="background:var(--water);border-radius:50%"></i>sum μ</span><span>┆ external μ</span></div>
+        <p class="zero-note">One pure-water reference; the same scale for all three regions.</p>
+        <table class="readings" aria-label="Ion concentration, osmotic pressure and turgor"><thead><tr><th></th><th>[K⁺] = [Cl⁻]<br>mM each</th><th>Osmotic Π<br>MPa</th><th>Turgor P<br>MPa</th></tr></thead><tbody><tr><td class="u">Upper</td><td id="uIons">—</td><td id="uPi">—</td><td id="uP">—</td></tr><tr><td class="l">Lower</td><td id="lIons">—</td><td id="lPi">—</td><td id="lP">—</td></tr><tr><td class="e">Fluid</td><td id="eIons">—</td><td id="ePi">—</td><td>0</td></tr></tbody></table>
+        <p id="flowNote" class="flow-note"></p>
+      </div>
+    </div>
+    <p id="message" class="message" role="status" aria-live="polite"></p>
+    <div class="legend"><span><i class="particle" style="background:var(--water)"></i>water</span><span><i class="particle" style="background:var(--k)"></i>K⁺</span><span><i class="particle diamond" style="background:var(--cl)"></i>Cl⁻</span><span id="energyLabel">Water transport is passive.</span></div>
+  </section>
+  <details><summary>Model &amp; assumptions</summary><div class="body">
+    <p>This is a thermodynamic schematic with two cell groups and one finite, well-mixed external pool. Opening the file automatically plays one complete cycle: balance → ion redistribution → water redistribution → energy-driven recovery. Replay restarts it; Pause freezes it. No numerical stepping is needed.</p>
+    <p class="formula">xw = nw/(nw + nK + nCl + nb); V = nwV̄w; Π = −(RT/V̄w) ln xw; μw − μw⁰ = V̄w(P − Π).</p>
+    <p class="formula">Pᵢ = K max(Vᵢ/V*ᵢ − 1, 0); dVᵢ/dt = Lw(μe − μᵢ)/V̄w; Pe = 0; p₀ = pexternal.</p>
+    <p>Π is a property of solution composition; P is the actual pressure difference across the cell wall. At water equilibrium, Pᵢ = Πᵢ − Πe, even when the concentrations differ. K⁺, Cl⁻ and impermeant neutral solute b all contribute to Π.</p>
+    <p>To illustrate swelling of the upper group, its initial KCl concentration is lower than that of the external fluid; the lower group starts at a higher concentration. The upper group contains more impermeant solute. Both passive ion pathways open during redistribution: paired K⁺ and Cl⁻ leave the lower group and enter the upper group through the common pool. Initial water balance is maintained by different wall rest volumes, not by equal ion concentrations. This is an illustrative redistribution scenario, not a fitted anatomical or physiological model.</p>
+    <p class="formula">Passive ions: dnK,i/dt = dnCl,i/dt = Λᵢ(xK,e − xK,i). Recovery: dni/dt = kr(ni⁰ − ni), with equal K⁺/Cl⁻ transfer.</p>
+    <p>Recovery closes the passive ion pathways and uses an energy-driven controller in both groups to restore their original ion amounts. Water remains passive. Supplied energy assumes 50 kJ per mole of transferred KCl pairs; the transport pathways and energy stoichiometry are schematic.</p>
+    <p>Fixed T = 298.15 K; ideal, approximately incompressible solution; V̄w = 18 × 10⁻⁶ m³/mol. Solute partial volumes, voltage, signaling, spatial concentration gradients, stem hydraulics and tissue bending are omitted. Cell cross-sections have fixed depth, so area ∝ volume. The automatic timeline compresses the uncalibrated model time by 3×.</p>
+    <table class="detail-table"><thead><tr><th>Initial values</th><th>Upper</th><th>Lower</th><th>Fluid</th></tr></thead><tbody><tr><td>Volume / pL</td><td>60</td><td>140</td><td>160</td></tr><tr><td>Each ion / pmol</td><td>0.6</td><td>25.2</td><td>9.6</td></tr><tr><td>Neutral solute / pmol</td><td>7.8</td><td>3</td><td>1.6</td></tr></tbody></table>
+    <p>Wall stiffness K = 0.20 MPa; Lw = 40 pL s⁻¹ MPa⁻¹; Λupper = 160/0.018 and Λlower = 230/0.018 pmol s⁻¹; kr = 0.70 s⁻¹. Each water dot represents 200 pmol, and each ion glyph 0.6 pmol; ion counts are magnified about 333× relative to water. Glyphs represent conserved packets with rounded counts. Continuous conserved amounts, rather than drawn dots, determine concentrations and fluxes.</p>
+    <p id="audit" class="integrity"></p>
+  </div></details>
+  <footer>Osmotic pressure and turgor are distinct contributions to the same water chemical potential.</footer>
+</main>
+
+<script id="mimosa-model">
+class MimosaModel {
+  static RT=8.314462618*298.15;
+  static VW=.018; // pL/pmol
+  constructor(){
+    this.initialV=[60,140,160];this.initialQ=[.6,25.2,9.6];this.b=[7.8,3,1.6];
+    this.totalWater=360/.018;this.totalQ=35.4;
+    this.water=[60/.018,140/.018];this.q=[.6,25.2];
+    this.K=.20;this.Lw=40;this.t=0;this.phase='balanced';this.energyPJ=0;this.minimumWorkPJ=0;
+    const pi=(v,q,b)=>MimosaModel.RT/18*Math.log1p((2*q+b)*.018/v);
+    const ext=pi(160,9.6,1.6);
+    this.restV=this.initialV.slice(0,2).map((v,i)=>v/(1+(pi(v,this.q[i],this.b[i])-ext)/this.K));
+  }
+  regions(){
+    const nw=[...this.water,this.totalWater-this.water[0]-this.water[1]],q=[...this.q,this.totalQ-this.q[0]-this.q[1]];
+    return nw.map((n,i)=>{
+      const V=n*.018,N=n+2*q[i]+this.b[i],mix=-MimosaModel.RT*Math.log1p((2*q[i]+this.b[i])/n),Pi=-mix/18;
+      const P=i===2?0:this.K*Math.max(V/this.restV[i]-1,0);
+      return {nw:n,q:q[i],nK:q[i],nCl:q[i],b:this.b[i],V,ratio:V/this.initialV[i],xK:q[i]/N,xw:n/N,cK:1000*q[i]/V,cCl:1000*q[i]/V,Pi,P,mix,pressure:18*P,mu:mix+18*P};
+    });
+  }
+  snapshot(){const r=this.regions();return{t:this.t,phase:this.phase,regions:r,flux:r.slice(0,2).map(a=>this.Lw*(r[2].mu-a.mu)/18),energyNJ:this.energyPJ/1000,minimumWorkNJ:this.minimumWorkPJ/1000};}
+  stimulate(){this.phase='stimulated';}
+  recover(){this.phase='recovering';}
+  advance(dt){
+    const steps=Math.max(1,Math.ceil(dt/.002)),h=dt/steps;
+    for(let k=0;k<steps;k++){
+      let r=this.regions(),dq=[0,0];
+      if(this.phase==='stimulated')dq=r.slice(0,2).map((a,i)=>h*([160,230][i]/.018)*(r[2].xK-a.xK));
+      else if(this.phase==='recovering')dq=this.q.map((q,i)=>(this.initialQ[i]-q)*(-Math.expm1(-.7*h)));
+      dq=dq.map((d,i)=>Math.max(-.02*this.q[i],d));
+      const inflow=dq.reduce((sum,d)=>sum+Math.max(d,0),0);
+      if(inflow>.02*r[2].q)dq=dq.map(d=>d>0?d*.02*r[2].q/inflow:d);
+      for(let i=0;i<2;i++){
+        if(this.phase==='recovering'){
+          this.energyPJ+=50000*Math.abs(dq[i]);
+          this.minimumWorkPJ+=Math.max(0,2*MimosaModel.RT*Math.log(r[i].xK/r[2].xK)*dq[i]);
+        }
+        this.q[i]+=dq[i];
+      }
+      r=this.regions();let dv=r.slice(0,2).map(a=>h*this.Lw*(r[2].mu-a.mu)/18);
+      dv=dv.map((d,i)=>Math.max(-.02*r[i].V,d));
+      const incoming=dv.reduce((sum,d)=>sum+Math.max(d,0),0);
+      if(incoming>.02*r[2].V)dv=dv.map(d=>d>0?d*.02*r[2].V/incoming:d);
+      for(let i=0;i<2;i++)this.water[i]+=dv[i]/.018;
+      this.t+=h;
+    }
+    return this.snapshot();
+  }
+  freeEnergyNJ(){let sum=0;for(const [i,r]of this.regions().entries()){const amounts=[r.nw,r.q,r.q,r.b],n=amounts.reduce((a,b)=>a+b,0);sum+=MimosaModel.RT*amounts.reduce((s,a)=>s+a*Math.log(a/n),0)/1000;if(i<2)sum+=this.K*Math.max(r.V-this.restV[i],0)**2/(2*this.restV[i]);}return sum;}
+  audit(){const r=this.regions(),sum=k=>r.reduce((s,a)=>s+a[k],0);return{waterError:Math.abs(sum('nw')-this.totalWater)/this.totalWater,KError:Math.abs(sum('nK')-this.totalQ)/this.totalQ,ClError:Math.abs(sum('nCl')-this.totalQ)/this.totalQ,charge:r.map(a=>a.nK-a.nCl),waterDownhill:this.snapshot().flux.every((f,i)=>f*(r[i].mu-r[2].mu)<=1e-12)};}
+}
+globalThis.MimosaModel=MimosaModel;
+</script>
+<script id="mimosa-interface">
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const C={water:'#149bb2',K:'#d88b1c',Cl:'#d35e86',upper:'#8365bc',lower:'#2779b8'};
+const START=1.6,RECOVER=8.8,END=20.8,SPEED=3;
+let model=new MimosaModel(),elapsed=0,paused=false,finished=false,lastFrame=null,particles=[],cells=[],outlines=[],arrows=[],lastLabel='',lastPaint=0,paintDelta=0;
+const signed=(v,d=2)=>(v<0?'−':'+')+Math.abs(v).toFixed(d);
+function node(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,String(v));parent.appendChild(e);return e;}
+function geometry(state){
+  const a=[];for(let region=0;region<2;region++)for(let j=0;j<4;j++){
+    const theta=(25+j*(130/3))*Math.PI/180,rad=134;
+    a.push({region,j,x:240+rad*Math.cos(theta),y:242+(region===0?-1:1)*rad*Math.sin(theta),r:Math.sqrt(state.regions[region].V*190/(4*Math.PI))});
+  }return a;
+}
+function build(){
+  $('cells').replaceChildren();$('initialOutlines').replaceChildren();$('waterArrows').replaceChildren();$('particles').replaceChildren();
+  cells=[];outlines=[];arrows=[];particles=[];
+  const initial=geometry(model.snapshot());
+  for(const c of initial){outlines.push(node('circle',{cx:c.x,cy:c.y,r:c.r,fill:'none',stroke:'#aebcc2','stroke-width':1,'stroke-dasharray':'3 4',opacity:0},$('initialOutlines')));cells.push(node('circle',{cx:c.x,cy:c.y,r:c.r,fill:'#ffffff',stroke:c.region===0?C.upper:C.lower,'stroke-width':2.2},$('cells')));}
+  for(let i=0;i<2;i++)arrows.push(node('path',{d:'',fill:'none',stroke:C.water,'stroke-width':2.5,'stroke-linecap':'round','marker-end':'url(#arrowhead)',opacity:0},$('waterArrows')));
+  const state=model.snapshot();let id=0;
+  for(const type of ['water','K','Cl']){
+    const desired=targets(type,state);
+    for(const[region,count]of desired.entries())for(let j=0;j<count;j++){
+      const element=type==='Cl'?node('path',{d:'M0 -3.4 L3.4 0 L0 3.4 L-3.4 0 Z',fill:C.Cl},$('particles')):node('circle',{cx:0,cy:0,r:type==='water'?1.8:3,fill:type==='water'?C.water:C.K,opacity:type==='water'?.60:1},$('particles'));
+      particles.push({id:id++,type,region,element,flight:null});
+    }
+  }
+}
+function targets(type,state){const packet=type==='water'?200:.6,key=type==='water'?'nw':'q',total=Math.round((type==='water'?model.totalWater:model.totalQ)/packet),u=Math.round(state.regions[0][key]/packet),l=Math.round(state.regions[1][key]/packet);return[u,l,total-u-l];}
+function pos(p,geo,time){
+  const seed=p.id*2.3999632297;
+  if(p.region<2){const c=geo[p.region*4+p.id%4],radius=(c.r-7)*(.25+.63*((p.id*.61803398875)%1)),angle=seed+time*.15;return{x:c.x+radius*Math.cos(angle),y:c.y+radius*Math.sin(angle)};}
+  // Deterministic rejection sampling keeps bath glyphs outside all cell walls.
+  for(let k=0;k<160;k++){
+    const angle=seed+k*2.3999632297+time*.025,rad=51+127*((p.id*.437+k*.618)%1),x=240+rad*Math.cos(angle),y=242+rad*Math.sin(angle);
+    if(geo.every(c=>Math.hypot(x-c.x,y-c.y)>c.r+5))return{x,y};
+  }return{x:240,y:242+60};
+}
+function crossing(p,to,geo,time){
+  const region=p.region<2?p.region:to,c=geo[region*4+p.id%4],angle=Math.atan2(c.y-242,c.x-240);
+  const outer={x:c.x-(c.r+7)*Math.cos(angle),y:c.y-(c.r+7)*Math.sin(angle)},inner={x:c.x-(c.r-10)*Math.cos(angle),y:c.y-(c.r-10)*Math.sin(angle)};
+  p.flight={from:p.region<2?inner:outer,to:to<2?inner:outer,progress:0};p.region=to;
+}
+function updateParticles(state,geo,dt){
+  for(const type of ['water','K','Cl']){
+    const desired=targets(type,state),counts=[0,0,0];for(const p of particles)if(p.type===type)counts[p.region]++;
+    for(let to=0;to<3;to++)while(counts[to]<desired[to]){
+      // All physical transfers go through the extracellular pool. Quantization
+      // may briefly request a direct u/l reassignment; route its flight via e.
+      const from=counts.findIndex((n,i)=>n>desired[i]);if(from<0)break;
+      const packet=particles.find(p=>p.type===type&&p.region===from&&!p.flight);if(!packet)break;
+      if(from<2&&to<2){crossing(packet,2,geo,elapsed);counts[from]--;counts[2]++;break;}
+      crossing(packet,to,geo,elapsed);counts[from]--;counts[to]++;
+    }
+  }
+  for(const p of particles){let point;
+    if(p.flight){p.flight.progress=Math.min(1,p.flight.progress+dt/.65);const f=p.flight,t=f.progress;point={x:f.from.x+(f.to.x-f.from.x)*t,y:f.from.y+(f.to.y-f.from.y)*t};if(t>=1)p.flight=null;}
+    else point=pos(p,geo,elapsed);
+    p.element.setAttribute('transform','translate('+point.x.toFixed(2)+' '+point.y.toFixed(2)+')');
+  }
+}
+function term(id,value){const width=Math.min(50,50*Math.abs(value)/24);$(id).style.left=(value<0?50-width:50)+'%';$(id).style.width=width+'%';}
+function updatePhysics(s){
+  for(let i=0;i<3;i++){
+    const p=['u','l','e'][i],r=s.regions[i];
+    term(p+'Mix',r.mix);term(p+'Pressure',r.pressure);$(p+'Dot').style.left=(50+r.mu/24*50)+'%';
+    $(p+'Mu').textContent=signed(r.mu);$(p+'Parts').textContent=signed(r.mix)+' + '+r.pressure.toFixed(2)+' = '+signed(r.mu)+' J/mol';
+    $(p+'Ions').textContent=r.cK.toFixed(1);$(p+'Pi').textContent=r.Pi.toFixed(3);if(i<2)$(p+'P').textContent=r.P.toFixed(3);
+  }
+  document.querySelectorAll('.external-mark').forEach(e=>e.style.left=(50+s.regions[2].mu/24*50)+'%');
+  const flow=s.flux.map((f,i)=>['Upper','Lower'][i]+': '+(Math.abs(f)<.02?'water balanced':f>0?'fluid → cells':'cells → fluid'));
+  $('flowNote').textContent=flow.join('   ·   ');
+  for(let i=0;i<2;i++)$(i===0?'upperVolume':'lowerVolume').textContent=(s.regions[i].ratio*100).toFixed(0)+'% of initial volume';
+  const a=model.audit(),err=Math.max(a.waterError,a.KError,a.ClError);
+  $('audit').textContent='H₂O, K⁺ and Cl⁻ conserved; max relative error '+err.toExponential(1)+'. All regions electrically neutral. Energy supplied during recovery: '+s.energyNJ.toFixed(1)+' nJ. Minimum uphill chemical work: '+s.minimumWorkNJ.toFixed(1)+' nJ.';
+}
+function updateStage(){
+  let label,message;
+  const energy=elapsed>=RECOVER&&elapsed<END&&!finished;
+  if(elapsed<START){label='Balanced';message='<strong>Initial balance.</strong> Different concentrations, equal water chemical potential: pressure offsets the mixing contribution.';}
+  else if(elapsed<3.1){label='Ions redistribute';message='<strong>K⁺ and Cl⁻ redistribute.</strong> Ions leave the lower cells and enter the upper cells through the shared fluid, changing water μ.';}
+  else if(elapsed<RECOVER){label='Water shifts';message='<strong>Water follows μ.</strong> Upper cells take up water and swell; lower cells lose water and shrink. Their turgor pressures change with volume.';}
+  else if(elapsed<END&&!finished){label='Recovery · energy input';message='<strong>Energy restores the ion distribution.</strong> Water responds passively to the new chemical-potential differences, returning the cells toward their initial sizes.';}
+  else{label='Restored';message='<strong>Back at balance.</strong> The original ion distribution and cell sizes return; the three water chemical potentials coincide again.';}
+  $('stage').classList.toggle('energy',energy);$('stageLabel').textContent=label+(paused&&!finished?' · paused':'');
+  $('energyLabel').textContent=energy?'Energy → ion redistribution; water remains passive.':'Water transport is passive.';
+  if(label!==lastLabel){$('message').innerHTML=message;lastLabel=label;}
+  $('progressFill').style.width=Math.min(100,elapsed/END*100)+'%';document.querySelector('.progress').setAttribute('aria-valuenow',String(Math.round(Math.min(100,elapsed/END*100))));
+  $('pauseBtn').textContent=paused?'Resume':'Pause';$('pauseBtn').disabled=finished;
+}
+function render(dt=0){
+  const s=model.snapshot(),geo=geometry(s);
+  geo.forEach((c,i)=>{cells[i].setAttribute('r',c.r.toFixed(3));outlines[i].setAttribute('opacity',Math.abs(s.regions[c.region].ratio-1)>.015?.9:0);});
+  for(let i=0;i<2;i++){
+    const c=geo[i*4],radial={x:(c.x-240)/134,y:(c.y-242)/134},v={x:c.x-(c.r+17)*radial.x,y:c.y-(c.r+17)*radial.y},inside={x:c.x-c.r*.65*radial.x,y:c.y-c.r*.65*radial.y};
+    const start=s.flux[i]>0?v:inside,end=s.flux[i]>0?inside:v;
+    arrows[i].setAttribute('d','M'+start.x.toFixed(2)+' '+start.y.toFixed(2)+' L'+end.x.toFixed(2)+' '+end.y.toFixed(2));arrows[i].setAttribute('opacity',Math.abs(s.flux[i])>.02?1:0);arrows[i].setAttribute('stroke-width',String(2+Math.min(4,Math.abs(s.flux[i])*.3)));
+  }
+  updateParticles(s,geo,dt);updatePhysics(s);updateStage();
+}
+function advance(realSeconds){
+  const end=Math.min(END,elapsed+realSeconds);
+  while(elapsed<end-1e-10){
+    const boundary=elapsed<START-1e-10?START:elapsed<RECOVER-1e-10?RECOVER:END;
+    const dt=Math.min(end-elapsed,boundary-elapsed);
+    if(elapsed>=START-1e-10&&elapsed<RECOVER-1e-10&&model.phase==='balanced')model.stimulate();
+    if(elapsed>=RECOVER-1e-10&&model.phase!=='recovering')model.recover();
+    model.advance(dt*SPEED);elapsed+=dt;
+  }
+  if(elapsed>=END-1e-9){elapsed=END;finished=true;paused=true;}
+}
+function replay(){model=new MimosaModel();elapsed=0;paused=false;finished=false;lastLabel='';lastFrame=null;paintDelta=0;build();render();}
+$('replayBtn').addEventListener('click',replay);$('pauseBtn').addEventListener('click',()=>{paused=!paused;lastFrame=null;updateStage();});
+window.mimosaDemo={getSnapshot:()=>model.snapshot(),getAudit:()=>model.audit(),getPlayback:()=>({elapsed,paused,finished}),getGeometry:()=>geometry(model.snapshot())};
+function frame(now){const dt=lastFrame===null?0:Math.min(.05,(now-lastFrame)/1000);lastFrame=now;if(!paused){advance(dt);paintDelta+=dt;if(now-lastPaint>30||finished){render(paintDelta);paintDelta=0;lastPaint=now;}}requestAnimationFrame(frame);}
+build();render();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

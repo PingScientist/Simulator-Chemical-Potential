@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>化學勢平衡 — Barometric Equation 模擬</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --bg:#12161c;
+    --bg-panel:#171d25;
+    --bg-panel-alt:#1c232c;
+    --border:#262e39;
+    --border-soft:#1e2530;
+    --text:#e6ebf2;
+    --text-dim:#8996a6;
+    --text-faint:#5b6675;
+    --teal:#5fb3c4;
+    --teal-dim:#3a7280;
+    --amber:#e2a25a;
+    --sage:#7fb069;
+    --brick:#c17b6a;
+    --grid:#20272f;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    min-height:100vh;
+    padding:28px;
+  }
+
+  .mono{ font-family:'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; }
+
+  /* ---------- header ---------- */
+  header{
+    max-width:1400px;
+    margin:0 auto 22px auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:24px;
+    border-bottom:1px solid var(--border);
+    padding-bottom:18px;
+  }
+  h1{
+    font-size:26px;
+    font-weight:700;
+    letter-spacing:-0.01em;
+    margin:0 0 6px 0;
+  }
+  header p{
+    margin:0;
+    color:var(--text-dim);
+    font-size:14px;
+    max-width:640px;
+    line-height:1.55;
+  }
+  .formula{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--teal);
+    white-space:nowrap;
+    text-align:right;
+    line-height:1.7;
+  }
+  .formula span{ color:var(--text-faint); }
+
+  /* ---------- layout ---------- */
+  .grid{
+    max-width:1400px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:240px 1fr 380px;
+    gap:16px;
+  }
+  @media (max-width:1100px){
+    .grid{ grid-template-columns:1fr; }
+  }
+
+  .panel{
+    background:var(--bg-panel);
+    border:1px solid var(--border-soft);
+    border-radius:3px;
+    padding:18px;
+  }
+  .panel-title{
+    font-size:11px;
+    color:var(--text-faint);
+    font-weight:600;
+    letter-spacing:0.04em;
+    margin:0 0 16px 0;
+    padding-bottom:10px;
+    border-bottom:1px solid var(--border-soft);
+  }
+
+  /* ---------- controls ---------- */
+  .control{ margin-bottom:18px; }
+  .control:last-of-type{ margin-bottom:0; }
+  .control-label{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    font-size:13px;
+    margin-bottom:7px;
+    color:var(--text);
+  }
+  .control-label .val{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--teal);
+  }
+  input[type=range]{
+    width:100%;
+    -webkit-appearance:none;
+    height:3px;
+    background:var(--border);
+    border-radius:2px;
+    outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:13px;height:13px;
+    border-radius:50%;
+    background:var(--teal);
+    cursor:pointer;
+    border:2px solid var(--bg-panel);
+    box-shadow:0 0 0 1px var(--teal-dim);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:13px;height:13px;
+    border-radius:50%;
+    background:var(--teal);
+    cursor:pointer;
+    border:2px solid var(--bg-panel);
+  }
+
+  .btn-row{ display:flex; gap:8px; margin-top:22px; }
+  button{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:13px;
+    font-weight:600;
+    padding:9px 14px;
+    border-radius:3px;
+    border:1px solid var(--border);
+    background:var(--bg-panel-alt);
+    color:var(--text);
+    cursor:pointer;
+    flex:1;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  button:hover{ background:#222b36; border-color:#3a4451; }
+  button.primary{
+    background:var(--teal-dim);
+    border-color:var(--teal-dim);
+    color:#eafbff;
+  }
+  button.primary:hover{ background:#42879a; }
+
+  /* ---------- gas column ---------- */
+  .column-wrap{
+    display:flex;
+    gap:14px;
+  }
+  .column-view{ flex:1; text-align:center; }
+  .column-view .label{
+    font-size:11px;
+    color:var(--text-faint);
+    margin-bottom:8px;
+    letter-spacing:0.02em;
+  }
+  canvas{ display:block; width:100%; border-radius:2px; }
+  #barsCanvas, #dotsCanvas{ background:var(--bg-panel-alt); border:1px solid var(--border-soft); }
+
+  .convergence-readout{
+    margin-top:14px;
+    padding-top:14px;
+    border-top:1px solid var(--border-soft);
+    display:flex;
+    justify-content:space-between;
+    font-size:12px;
+    color:var(--text-dim);
+  }
+  .convergence-readout .mono{ color:var(--text); }
+
+  /* ---------- charts ---------- */
+  .chart-block{ margin-bottom:18px; }
+  .chart-block:last-child{ margin-bottom:0; }
+  .chart-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:8px;
+  }
+  .chart-head .name{ font-size:12px; color:var(--text-dim); }
+  .legend{ display:flex; gap:10px; font-size:11px; }
+  .legend span{ display:inline-flex; align-items:center; gap:4px; color:var(--text-dim); }
+  .swatch{ width:8px; height:8px; border-radius:1px; display:inline-block; }
+  #muCanvas, #thermoCanvas{ background:var(--bg-panel-alt); border:1px solid var(--border-soft); width:100%; }
+
+  /* ---------- readout strip ---------- */
+  .readout-strip{
+    max-width:1400px;
+    margin:16px auto 0 auto;
+    display:grid;
+    grid-template-columns:repeat(6,1fr);
+    gap:1px;
+    background:var(--border-soft);
+    border:1px solid var(--border-soft);
+    border-radius:3px;
+    overflow:hidden;
+  }
+  @media (max-width:800px){ .readout-strip{ grid-template-columns:repeat(3,1fr); } }
+  .readout{
+    background:var(--bg-panel);
+    padding:13px 16px;
+  }
+  .readout .k{ font-size:11px; color:var(--text-faint); margin-bottom:5px; }
+  .readout .v{ font-family:'IBM Plex Mono', monospace; font-size:16px; color:var(--text); }
+  .readout .v.accent{ color:var(--teal); }
+
+  /* ---------- physical explanation ---------- */
+  .explain-wrap{
+    max-width:1400px;
+    margin:16px auto 0 auto;
+  }
+  .explain-wrap h2{
+    font-size:17px;
+    margin:0 0 12px 0;
+  }
+  .explain-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:18px;
+  }
+  @media (max-width:900px){ .explain-grid{ grid-template-columns:1fr; } }
+  .explain-block{
+    color:var(--text-dim);
+    font-size:13px;
+    line-height:1.65;
+  }
+  .explain-block b{ color:var(--text); }
+  .explain-eq{
+    margin-top:9px;
+    color:var(--teal);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;
+    line-height:1.65;
+  }
+  .model-note{
+    margin:14px 0 0 0;
+    padding-top:12px;
+    border-top:1px solid var(--border-soft);
+    color:var(--text-faint);
+    font-size:12px;
+    line-height:1.6;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>化學勢與重力平衡</h1>
+    <p>重力使粒子往低處漂移；熱運動與熵則傾向把粒子散開。平衡不是兩者都消失，而是每一高度「再加入一顆粒子」的總自由能代價相同，因此沒有淨粒子流。</p>
+  </div>
+  <div class="formula">
+    μ(z) = μ°(T) + k<sub>B</sub>T ln[n(z)/n<sub>ref</sub>] + mgz <span>= const</span><br>
+    n(z) = n<sub>0</sub> exp(−mgz / k<sub>B</sub>T)
+  </div>
+</header>
+
+<div class="grid">
+
+  <!-- CONTROLS -->
+  <div class="panel">
+    <p class="panel-title">參數</p>
+
+    <div class="control">
+      <div class="control-label"><span>溫度 T</span><span class="val mono" id="valT">1.00</span></div>
+      <input type="range" id="sliderT" min="0.1" max="3" step="0.01" value="1">
+    </div>
+
+    <div class="control">
+      <div class="control-label"><span>粒子質量 m</span><span class="val mono" id="valM">1.00</span></div>
+      <input type="range" id="sliderM" min="0.1" max="3" step="0.01" value="1">
+    </div>
+
+    <div class="control">
+      <div class="control-label"><span>重力 g</span><span class="val mono" id="valG">1.00</span></div>
+      <input type="range" id="sliderG" min="0.1" max="3" step="0.01" value="1">
+    </div>
+
+    <div class="control">
+      <div class="control-label"><span>粒子數 N</span><span class="val mono" id="valN">260</span></div>
+      <input type="range" id="sliderN" min="60" max="500" step="10" value="260">
+    </div>
+
+    <div class="control">
+      <div class="control-label"><span>分層數</span><span class="val mono" id="valLayers">16</span></div>
+      <input type="range" id="sliderLayers" min="8" max="32" step="1" value="16">
+    </div>
+
+    <div class="btn-row">
+      <button id="playBtn" class="primary">暫停</button>
+      <button id="resetBtn">重置</button>
+    </div>
+  </div>
+
+  <!-- GAS COLUMN -->
+  <div class="panel">
+    <p class="panel-title">氣體柱 — 每層密度 n(z)</p>
+    <div class="column-wrap">
+      <div class="column-view">
+        <div class="label">分層密度</div>
+        <canvas id="barsCanvas" width="260" height="420"></canvas>
+      </div>
+      <div class="column-view">
+        <div class="label">粒子位置</div>
+        <canvas id="dotsCanvas" width="260" height="420"></canvas>
+      </div>
+    </div>
+    <div class="convergence-readout">
+      <span>μ 分散度 (max−min) <span class="mono" id="muSpread">—</span></span>
+      <span>步數 <span class="mono" id="stepCount">0</span></span>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="panel">
+    <p class="panel-title">剖面 &amp; 演化</p>
+
+    <div class="chart-block">
+      <div class="chart-head">
+        <span class="name">μ(z) 剖面 — 平衡時應為垂直直線</span>
+      </div>
+      <canvas id="muCanvas" width="340" height="200"></canvas>
+    </div>
+
+    <div class="chart-block">
+      <div class="chart-head">
+        <span class="name">相對空間自由能 vs 時間</span>
+        <span class="legend">
+          <span><i class="swatch" style="background:var(--amber)"></i>U<sub>g</sub></span>
+          <span><i class="swatch" style="background:var(--sage)"></i>S<sub>z</sub></span>
+          <span><i class="swatch" style="background:var(--brick)"></i>F<sub>rel</sub></span>
+        </span>
+      </div>
+      <canvas id="thermoCanvas" width="340" height="170"></canvas>
+    </div>
+  </div>
+
+</div>
+
+<div class="readout-strip">
+  <div class="readout"><div class="k">重力位能 U<sub>g</sub>（相對值）</div><div class="v mono" id="roU">—</div></div>
+  <div class="readout"><div class="k">空間熵 S<sub>z</sub>（相對值）</div><div class="v mono" id="roS">—</div></div>
+  <div class="readout"><div class="k">F<sub>rel</sub> = U<sub>g</sub> − TS<sub>z</sub></div><div class="v mono accent" id="roF">—</div></div>
+  <div class="readout"><div class="k">平均相對 μ</div><div class="v mono" id="roMu">—</div></div>
+  <div class="readout"><div class="k">衰減長度 k<sub>B</sub>T/mg</div><div class="v mono" id="roDecay">—</div></div>
+  <div class="readout"><div class="k">狀態</div><div class="v mono" id="roStatus">演化中</div></div>
+</div>
+
+<section class="panel explain-wrap">
+  <h2>把它接回「加入一顆粒子」的圖像</h2>
+  <div class="explain-grid">
+    <div class="explain-block">
+      <b>1．某一高度的加入成本</b><br>
+      在高度 z 加入一顆粒子，一方面要承擔重力位能 mgz；另一方面，當地密度越高，加入粒子所得到的相空間熵增益越小，因此理想氣體項 k<sub>B</sub>T ln[n(z)/n<sub>ref</sub>] 越高。
+      <div class="explain-eq">μ(z) = μ°(T) + k<sub>B</sub>T ln[n(z)/n<sub>ref</sub>] + mgz</div>
+    </div>
+    <div class="explain-block">
+      <b>2．把一顆粒子從 z 搬到 z+dz</b><br>
+      這不是憑空增加總粒子數，而是從低層移除一顆、在高層加入一顆。整個系統的自由能變化是兩個邊際成本之差；若高處 μ 較高，淨流動便向下，反之則向上。
+      <div class="explain-eq">dF = [μ(z+dz) − μ(z)] dN</div>
+    </div>
+    <div class="explain-block">
+      <b>3．平衡是兩種趨勢剛好抵消</b><br>
+      高處的 mgz 較大，要求密度降低，才能讓密度項 k<sub>B</sub>T ln n 同時降低。當總 μ 對高度不再變化，各層之間仍有微觀交換，但沒有淨流量。
+      <div class="explain-eq">dμ/dz = k<sub>B</sub>T d(ln n)/dz + mg = 0<br>⇒ n(z) = n<sub>0</sub>e<sup>−mgz/k<sub>B</sub>T</sup></div>
+    </div>
+  </div>
+  <p class="model-note">模型說明：圖中的 U<sub>g</sub>、S<sub>z</sub>、F<sub>rel</sub> 只保留會隨高度分布改變的部分。固定 T、N 時，平均平移動能與動量熵是共同常數，已從圖中扣除；因此這些讀值是相對量。隨機模擬中的瞬時 F<sub>rel</sub> 可以上下漲落，平衡所要求的是其機率分布穩定，而不是每一幀都嚴格下降。</p>
+</section>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------------- physical / simulation state ----------------
+  const state = {
+    T:1, m:1, g:1, N:260, layers:16,
+    playing:true, step:0,
+    particles:[],           // {z}  z in [0, H]
+    H: 10,                  // simulation-unit column height
+    nSmooth:null,           // smoothed per-layer counts for chart stability
+    history:{ t:[], U:[], S:[], F:[] },
+    maxHistory:260,
+    gamma:1
+  };
+
+  function initParticles(){
+    state.particles = [];
+    for(let i=0;i<state.N;i++){
+      state.particles.push({ z: Math.random()*state.H });
+    }
+    state.nSmooth = new Array(state.layers).fill(state.N/state.layers);
+    state.history = { t:[], U:[], S:[], F:[] };
+    state.step = 0;
+  }
+  initParticles();
+
+  // ---------------- DOM ----------------
+  const sliderT = document.getElementById('sliderT');
+  const sliderM = document.getElementById('sliderM');
+  const sliderG = document.getElementById('sliderG');
+  const sliderN = document.getElementById('sliderN');
+  const sliderLayers = document.getElementById('sliderLayers');
+  const valT = document.getElementById('valT');
+  const valM = document.getElementById('valM');
+  const valG = document.getElementById('valG');
+  const valN = document.getElementById('valN');
+  const valLayers = document.getElementById('valLayers');
+  const playBtn = document.getElementById('playBtn');
+  const resetBtn = document.getElementById('resetBtn');
+
+  sliderT.addEventListener('input', ()=>{ state.T=+sliderT.value; valT.textContent=state.T.toFixed(2); });
+  sliderM.addEventListener('input', ()=>{ state.m=+sliderM.value; valM.textContent=state.m.toFixed(2); });
+  sliderG.addEventListener('input', ()=>{ state.g=+sliderG.value; valG.textContent=state.g.toFixed(2); });
+  sliderN.addEventListener('input', ()=>{
+    state.N=+sliderN.value; valN.textContent=state.N;
+    initParticles();
+  });
+  sliderLayers.addEventListener('input', ()=>{
+    state.layers=+sliderLayers.value; valLayers.textContent=state.layers;
+    state.nSmooth = new Array(state.layers).fill(state.N/state.layers);
+  });
+  playBtn.addEventListener('click', ()=>{
+    state.playing = !state.playing;
+    playBtn.textContent = state.playing ? '暫停' : '繼續';
+    document.getElementById('roStatus').textContent = state.playing ? '演化中' : '已暫停';
+  });
+  resetBtn.addEventListener('click', ()=>{
+    initParticles();
+    document.getElementById('roStatus').textContent = '演化中';
+    state.playing = true;
+    playBtn.textContent = '暫停';
+  });
+
+  // ---------------- canvases ----------------
+  const barsCanvas = document.getElementById('barsCanvas');
+  const dotsCanvas = document.getElementById('dotsCanvas');
+  const muCanvas = document.getElementById('muCanvas');
+  const thermoCanvas = document.getElementById('thermoCanvas');
+  const bctx = barsCanvas.getContext('2d');
+  const dctx = dotsCanvas.getContext('2d');
+  const mctx = muCanvas.getContext('2d');
+  const tctx = thermoCanvas.getContext('2d');
+
+  function fitCanvas(cv){
+    const dpr = window.devicePixelRatio || 1;
+    const rect = cv.getBoundingClientRect();
+    if(rect.width===0) return;
+    cv.width = rect.width*dpr;
+    cv.height = rect.height*dpr;
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function fitAll(){ [barsCanvas,dotsCanvas,muCanvas,thermoCanvas].forEach(fitCanvas); }
+  window.addEventListener('resize', fitAll);
+  // initial fit after layout settles
+  requestAnimationFrame(()=>{ fitAll(); });
+
+  // ---------------- physics step ----------------
+  function physicsStep(dt){
+    const T = state.T, m = state.m, g = state.g, gamma = state.gamma;
+    const D = T/gamma;               // Einstein relation
+    const drift = -(m*g/gamma)*dt;
+    const diffCoef = Math.sqrt(2*D*dt);
+    for(const p of state.particles){
+      // Box-Muller for gaussian noise
+      const u1 = Math.random()||1e-9, u2 = Math.random();
+      const noise = Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);
+      let z = p.z + drift + diffCoef*noise;
+      // reflecting boundaries
+      if(z<0) z = -z;
+      if(z>state.H) z = 2*state.H - z;
+      z = Math.max(0, Math.min(state.H, z));
+      p.z = z;
+    }
+    state.step++;
+  }
+
+  function computeBins(){
+    const L = state.layers;
+    const counts = new Array(L).fill(0);
+    for(const p of state.particles){
+      let idx = Math.floor((p.z/state.H)*L);
+      if(idx>=L) idx=L-1; if(idx<0) idx=0;
+      counts[idx]++;
+    }
+    // exponential smoothing for visual stability
+    const alpha = 0.18;
+    for(let i=0;i<L;i++){
+      state.nSmooth[i] = state.nSmooth[i]*(1-alpha) + counts[i]*alpha;
+    }
+    return counts;
+  }
+
+  function computeThermo(counts){
+    const L = state.layers;
+    const dz = state.H/L;
+    const kB = 1;
+    let U=0, S=0;
+    const nRef = state.N/L;
+    for(let i=0;i<L;i++){
+      const zc = (i+0.5)*dz;
+      const n = counts[i];
+      U += n*state.m*state.g*zc;
+      const nn = Math.max(n, 1e-6);
+      S += -kB*nn*Math.log(nn/nRef);
+    }
+    const F = U - state.T*S;
+    return {U,S,F};
+  }
+
+  function computeMuProfile(){
+    const L = state.layers;
+    const dz = state.H/L;
+    const nRef = state.N/L;
+    const mu = new Array(L);
+    for(let i=0;i<L;i++){
+      const zc = (i+0.5)*dz;
+      const n = Math.max(state.nSmooth[i], 0.5);
+      mu[i] = state.T*Math.log(n/nRef) + state.m*state.g*zc;
+    }
+    return mu;
+  }
+
+  // ---------------- drawing ----------------
+  function clear(ctx, cv){
+    const rect = cv.getBoundingClientRect();
+    ctx.clearRect(0,0,rect.width,rect.height);
+    return rect;
+  }
+
+  function drawBars(counts){
+    const rect = clear(bctx, barsCanvas);
+    const W = rect.width, H = rect.height;
+    const L = state.layers;
+    const pad = 10;
+    const rowH = (H-2*pad)/L;
+    const maxN = Math.max(...state.nSmooth, state.N/L*1.5, 1);
+
+    // grid
+    bctx.strokeStyle = 'rgba(255,255,255,0.04)';
+    bctx.lineWidth = 1;
+    for(let g=0; g<=4; g++){
+      const x = pad + (W-2*pad)*g/4;
+      bctx.beginPath(); bctx.moveTo(x,pad); bctx.lineTo(x,H-pad); bctx.stroke();
+    }
+
+    for(let i=0;i<L;i++){
+      const y = H - pad - (i+1)*rowH;
+      const val = state.nSmooth[i];
+      const w = (val/maxN)*(W-2*pad-4);
+      const grad = bctx.createLinearGradient(pad,0,pad+w,0);
+      grad.addColorStop(0,'#3a7280');
+      grad.addColorStop(1,'#5fb3c4');
+      bctx.fillStyle = grad;
+      bctx.fillRect(pad, y+rowH*0.15, Math.max(w,1), rowH*0.7);
+    }
+  }
+
+  function drawDots(){
+    const rect = clear(dctx, dotsCanvas);
+    const W = rect.width, H = rect.height;
+    const pad = 10;
+    dctx.strokeStyle = 'rgba(255,255,255,0.04)';
+    for(let g=0; g<=4; g++){
+      const y = pad + (H-2*pad)*g/4;
+      dctx.beginPath(); dctx.moveTo(pad,y); dctx.lineTo(W-pad,y); dctx.stroke();
+    }
+    dctx.fillStyle = '#5fb3c4';
+    for(const p of state.particles){
+      const yFrac = p.z/state.H;
+      const y = H - pad - yFrac*(H-2*pad);
+      if(p.__x===undefined) p.__x = Math.random();
+      dctx.globalAlpha = 0.85;
+      dctx.beginPath();
+      dctx.arc(pad + p.__x*(W-2*pad), y, 2.1, 0, Math.PI*2);
+      dctx.fill();
+    }
+    dctx.globalAlpha = 1;
+  }
+
+  function drawMu(mu){
+    const rect = clear(mctx, muCanvas);
+    const W = rect.width, H = rect.height;
+    const padL=44, padR=14, padT=12, padB=20;
+    const plotW = W-padL-padR, plotH = H-padT-padB;
+    const L = state.layers;
+
+    let minMu = Math.min(...mu), maxMu = Math.max(...mu);
+    if(maxMu-minMu < 0.2){ const c=(maxMu+minMu)/2; minMu=c-0.5; maxMu=c+0.5; }
+    const pad10 = (maxMu-minMu)*0.1;
+    minMu-=pad10; maxMu+=pad10;
+
+    // axes
+    mctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    mctx.lineWidth=1;
+    mctx.beginPath(); mctx.moveTo(padL,padT); mctx.lineTo(padL,padT+plotH); mctx.lineTo(padL+plotW,padT+plotH); mctx.stroke();
+
+    mctx.fillStyle = '#5b6675';
+    mctx.font = '10px IBM Plex Mono, monospace';
+    mctx.textAlign='right';
+    mctx.fillText(minMu.toFixed(2), padL-6, padT+plotH);
+    mctx.fillText(maxMu.toFixed(2), padL-6, padT+8);
+    mctx.textAlign='left';
+    mctx.fillText('z→', padL+plotW-16, padT+plotH+15);
+
+    // line
+    mctx.strokeStyle = '#5fb3c4';
+    mctx.lineWidth = 2;
+    mctx.beginPath();
+    for(let i=0;i<L;i++){
+      const frac = (mu[i]-minMu)/(maxMu-minMu);
+      const x = padL + frac*plotW;
+      const y = padT+plotH - (i+0.5)/L*plotH;
+      if(i===0) mctx.moveTo(x,y); else mctx.lineTo(x,y);
+    }
+    mctx.stroke();
+
+    mctx.fillStyle = '#5fb3c4';
+    for(let i=0;i<L;i++){
+      const frac = (mu[i]-minMu)/(maxMu-minMu);
+      const x = padL + frac*plotW;
+      const y = padT+plotH - (i+0.5)/L*plotH;
+      mctx.beginPath(); mctx.arc(x,y,2,0,Math.PI*2); mctx.fill();
+    }
+  }
+
+  function drawThermo(){
+    const rect = clear(tctx, thermoCanvas);
+    const W = rect.width, H = rect.height;
+    const padL=6, padR=6, padT=10, padB=6;
+    const plotW=W-padL-padR, plotH=H-padT-padB;
+    const h = state.history;
+    if(h.t.length<2) return;
+
+    const all = [...h.U, ...h.S, ...h.F];
+    let mn = Math.min(...all), mx = Math.max(...all);
+    if(mx-mn<1e-6){ mx+=1; mn-=1; }
+    const padv = (mx-mn)*0.08; mn-=padv; mx+=padv;
+
+    function plotSeries(arr, color){
+      tctx.strokeStyle = color;
+      tctx.lineWidth = 1.6;
+      tctx.beginPath();
+      const n = arr.length;
+      for(let i=0;i<n;i++){
+        const x = padL + plotW*i/(state.maxHistory-1);
+        const y = padT + plotH - (arr[i]-mn)/(mx-mn)*plotH;
+        if(i===0) tctx.moveTo(x,y); else tctx.lineTo(x,y);
+      }
+      tctx.stroke();
+    }
+    plotSeries(h.U, '#e2a25a');
+    plotSeries(h.S, '#7fb069');
+    plotSeries(h.F, '#c17b6a');
+  }
+
+  // ---------------- main loop ----------------
+  let lastT = performance.now();
+  function loop(now){
+    const dtMs = Math.min(now-lastT, 50);
+    lastT = now;
+    const dt = 0.02; // fixed sim timestep for stability, independent of frame jitter
+
+    if(state.playing){
+      // a few sub-steps per frame for smoother statistics
+      for(let s=0;s<2;s++) physicsStep(dt);
+
+      const counts = computeBins();
+      const thermo = computeThermo(counts);
+      const mu = computeMuProfile();
+
+      state.history.t.push(state.step);
+      state.history.U.push(thermo.U);
+      state.history.S.push(thermo.S);
+      state.history.F.push(thermo.F);
+      if(state.history.t.length>state.maxHistory){
+        state.history.t.shift(); state.history.U.shift();
+        state.history.S.shift(); state.history.F.shift();
+      }
+
+      drawBars(counts);
+      drawDots();
+      drawMu(mu);
+      drawThermo();
+
+      // readouts
+      const muSpread = Math.max(...mu)-Math.min(...mu);
+      document.getElementById('muSpread').textContent = muSpread.toFixed(3);
+      document.getElementById('stepCount').textContent = state.step;
+      document.getElementById('roU').textContent = thermo.U.toFixed(1);
+      document.getElementById('roS').textContent = thermo.S.toFixed(1);
+      document.getElementById('roF').textContent = thermo.F.toFixed(1);
+      const meanMu = mu.reduce((a,b)=>a+b,0)/mu.length;
+      document.getElementById('roMu').textContent = meanMu.toFixed(2);
+      document.getElementById('roDecay').textContent = (state.T/(state.m*state.g)).toFixed(2);
+    }
+
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame((t)=>{ lastT=t; loop(t); });
+
+})();
+</script>
+</body>
+</html>
