@@ -27,6 +27,7 @@
   html { color-scheme: light; }
   body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 var(--sans); }
   h1, h2, h3, p, figure { margin: 0; }
+  math { font-family: math; }
   a { color: var(--green); text-underline-offset: 4px; }
   button, input, select { font: inherit; }
   button, select, summary, input[type="range"] { cursor: pointer; }
@@ -57,7 +58,7 @@
     color: var(--green);
   }
   .lead-equation span { display: block; font-size: .79rem; font-weight: 700; }
-  .lead-equation .math { font: italic clamp(1.13rem, 2.1vw, 1.55rem)/1.4 Georgia, serif; margin-top: 4px; }
+  .lead-equation math { font-size: clamp(1.13rem, 2.1vw, 1.55rem); margin-top: 4px; }
 
   .workbench { display: grid; grid-template-columns: 268px minmax(0, 1fr); gap: 16px; align-items: start; }
   .panel { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; }
@@ -106,7 +107,11 @@
     flex-shrink: 0; align-self: start; border-radius: 4px; padding: 4px 7px;
     background: var(--green-light); color: var(--green); font: 700 .76rem var(--mono);
   }
-  .plot { display: block; width: 100%; height: 230px; margin: 7px 0 1px; }
+  .plot-frame { position: relative; margin: 7px 0 1px; }
+  .plot { display: block; width: 100%; height: 230px; }
+  .axis-label { position: absolute; pointer-events: none; color: var(--muted); font-size: .85rem; line-height: 1; }
+  .axis-y { top: 2px; left: 57px; }
+  .axis-x { right: 4px; bottom: 4px; }
   .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 15px; min-height: 24px; font-size: .74rem; color: var(--muted); }
   .legend .key { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
   .profile-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 10px; }
@@ -155,7 +160,8 @@
   .model[open] summary { margin-bottom: 3px; }
   .model-body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 23px; padding-bottom: 19px; }
   .model-body p { margin-top: 7px; color: var(--muted); font-size: .86rem; }
-  .model-body .math { font: 1.04rem/1.55 Georgia, serif; color: var(--ink); }
+  .math-block { display: grid; justify-items: start; gap: 6px; padding: 8px 0; overflow-x: auto; }
+  .math-block math { font-size: 1rem; margin: 0; }
   footer { padding: 0 0 24px; color: var(--muted); font-size: .74rem; }
 
   @media (max-width: 1090px) {
@@ -172,13 +178,14 @@
     .buttons { grid-template-columns: 1.3fr 1fr 1fr; }
     #run { grid-column: auto; }
     .status { min-height: 0; }
+    .model-body { grid-template-columns: 1fr; gap: 16px; }
   }
   @media (max-width: 650px) {
     .shell { width: calc(100% - 30px); }
     .intro { grid-template-columns: 1fr; padding: 24px 0; row-gap: 14px; }
     .intro p { font-size: .91rem; }
     .lead-equation { padding-block: 1px; }
-    .chart-grid, .model-body { grid-template-columns: 1fr; }
+    .chart-grid { grid-template-columns: 1fr; }
     .plot { height: 200px; }
     .predictions li { padding: 9px; }
     .predictions span, .predictions small { font-size: .71rem; }
@@ -204,7 +211,8 @@
     </div>
     <div class="lead-equation">
       <span>A 的通量沿化學勢降低的方向</span>
-      <div class="math">J = −M ∂<sub>x</sub>μ</div>
+      <!-- KaTeX emits MathML and keeps the source LaTeX in each annotation. -->
+      <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mo>−</mo><mi>M</mi><mtext> </mtext><msub><mi mathvariant="normal">∂</mi><mi>x</mi></msub><mi>μ</mi></mrow><annotation encoding="application/x-tex">J=-M\,\partial_x\mu</annotation></semantics></math>
     </div>
   </section>
 
@@ -212,11 +220,11 @@
     <aside class="panel control-panel" aria-labelledby="control-title">
       <header>
         <h2 id="control-title">實驗條件</h2>
-        <p class="lede">對照組固定在 1.20 T<sub>c</sub>。</p>
+        <p class="lede">對照組固定在 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.20</mn><mtext> </mtext><msub><mi>T</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">1.20\,T_c</annotation></semantics></math>。</p>
       </header>
       <div class="control-block">
         <div class="field-head">
-          <label for="temperature">試驗組溫度 T/T<sub>c</sub></label>
+          <label for="temperature">試驗組溫度 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi mathvariant="normal">/</mi><msub><mi>T</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">T/T_c</annotation></semantics></math></label>
           <output class="temp-value" for="temperature" id="temperature-value">0.80</output>
         </div>
         <input type="range" id="temperature" min="0.70" max="1.30" step="0.01" value="0.80"
@@ -227,11 +235,11 @@
         <fieldset>
           <legend class="field-head">初始濃度起伏</legend>
           <div class="wave-options">
-            <label class="wave-option"><input type="radio" name="mode" value="1"><span>長波<small>m = 1</small></span></label>
-            <label class="wave-option"><input type="radio" name="mode" value="3" checked><span>中波<small>m = 3</small></span></label>
-            <label class="wave-option"><input type="radio" name="mode" value="8"><span>短波<small>m = 8</small></span></label>
+            <label class="wave-option"><input type="radio" name="mode" value="1"><span>長波<small><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">m=1</annotation></semantics></math></small></span></label>
+            <label class="wave-option"><input type="radio" name="mode" value="3" checked><span>中波<small><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">m=3</annotation></semantics></math></small></span></label>
+            <label class="wave-option"><input type="radio" name="mode" value="8"><span>短波<small><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">m=8</annotation></semantics></math></small></span></label>
           </div>
-          <p class="wave-detail muted" id="wave-detail">波長 λ = 21.33</p>
+          <p class="wave-detail muted">波長 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn id="wave-value">21.33</mn></mrow><annotation encoding="application/x-tex">\lambda=21.33</annotation></semantics></math></p>
         </fieldset>
       </div>
       <div class="control-block execution">
@@ -250,10 +258,16 @@
       <div class="chart-grid">
         <figure class="panel plot-card" aria-labelledby="profile-title">
           <div class="plot-head">
-            <div><h2 id="profile-title">濃度剖面</h2><p id="profile-description">A 的分率 c 隨位置 x 的分布</p></div>
-            <span class="clock" id="time">t = 0.0</span>
+            <div><h2 id="profile-title">濃度剖面</h2><p id="profile-description">A 的分率隨位置的分布</p></div>
+            <span class="clock"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn id="time">0.0</mn></mrow><annotation encoding="application/x-tex">t=0.0</annotation></semantics></math></span>
           </div>
-          <canvas class="plot" id="profile" role="img" aria-label="對照組與試驗組的濃度隨位置變化，數值摘要見下方檢查表。"></canvas>
+          <div class="plot-frame">
+            <canvas class="plot" id="profile" role="img" aria-label="對照組與試驗組的濃度隨位置變化，數值摘要見下方檢查表。"></canvas>
+            <span class="axis-label axis-y" aria-hidden="true" data-field="concentration"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span>
+            <span class="axis-label axis-y" aria-hidden="true" data-field="potential" hidden><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi></mrow><annotation encoding="application/x-tex">\mu</annotation></semantics></math></span>
+            <span class="axis-label axis-y" aria-hidden="true" data-field="flux" hidden><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi></mrow><annotation encoding="application/x-tex">J</annotation></semantics></math></span>
+            <span class="axis-label axis-x" aria-hidden="true"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span>
+          </div>
           <figcaption>
             <div class="profile-controls">
               <div class="legend">
@@ -273,21 +287,25 @@
           </figcaption>
         </figure>
         <figure class="panel plot-card" aria-labelledby="energy-title">
-          <div class="plot-head"><div><h2 id="energy-title">自由能曲線</h2><p>局部自由能相對於 c = 0.5</p></div></div>
-          <canvas class="plot" id="landscape" role="img" aria-label="對照組和試驗組的局部自由能隨組成 c 變化。"></canvas>
+          <div class="plot-head"><div><h2 id="energy-title">自由能曲線</h2><p>局部自由能相對於 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">c=0.5</annotation></semantics></math></p></div></div>
+          <div class="plot-frame">
+            <canvas class="plot" id="landscape" role="img" aria-label="對照組和試驗組的局部自由能隨組成 c 變化。"></canvas>
+            <span class="axis-label axis-y" aria-hidden="true"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>f</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo><mo>−</mo><mover accent="true"><mi>f</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mn>0.5</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\hat f(c)-\hat f(0.5)</annotation></semantics></math></span>
+            <span class="axis-label axis-x" aria-hidden="true"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span>
+          </div>
           <figcaption class="legend">
             <span class="key" id="coexist-key"><i class="point-symbol"></i>試驗組體相共存點</span>
-            <span id="uniform-key" hidden>試驗組最低點在 c = 0.5</span>
+            <span id="uniform-key" hidden>試驗組最低點在 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">c=0.5</annotation></semantics></math></span>
           </figcaption>
         </figure>
       </div>
       <div class="panel prediction-panel">
         <ul class="predictions" aria-label="試驗組解析預測">
-          <li><span>試驗組起伏</span><strong id="trend">放大</strong><small id="trend-detail">波數 q = 0.295</small></li>
-          <li><span>試驗組中心曲率 f̂″(0.5)</span><strong class="num" id="curvature">−0.400</strong><small id="curvature-detail">自由能中心向下彎</small></li>
+          <li><span>試驗組起伏</span><strong id="trend">放大</strong><small>波數 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn id="wave-number">0.295</mn></mrow><annotation encoding="application/x-tex">q=0.295</annotation></semantics></math></small></li>
+          <li><span>試驗組中心曲率 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mover accent="true"><mi>f</mi><mo>^</mo></mover><mrow><mo mathvariant="normal">′</mo><mo mathvariant="normal">′</mo></mrow></msup><mo stretchy="false">(</mo><mn>0.5</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\hat f&#x27;&#x27;(0.5)</annotation></semantics></math></span><strong class="num" id="curvature">−0.400</strong><small id="curvature-detail">自由能中心向下彎</small></li>
           <li><span id="equilibrium-label">試驗組體相平衡參考</span><strong class="num" id="equilibrium">0.145 / 0.855</strong><small id="equilibrium-detail">對稱共切線給出的組成</small></li>
         </ul>
-        <p class="prediction-note" id="prediction-note"></p>
+        <p class="prediction-note"><span id="cutoff-note" hidden>低溫下波長大於 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn id="cutoff-value">9.93</mn></mrow><annotation encoding="application/x-tex">9.93</annotation></semantics></math> 的微小起伏會成長。</span><span id="prediction-note"></span></p>
       </div>
     </div>
   </section>
@@ -300,18 +318,18 @@
         <tr><th scope="col">檢查量</th><th scope="col" class="ref-text">對照組</th><th scope="col" class="trial-text">試驗組</th></tr>
       </thead>
       <tbody>
-        <tr><th scope="row">解析增長率 σ</th><td class="numeric" id="ref-sigma"></td><td class="numeric" id="trial-sigma"></td></tr>
-        <tr><th scope="row">量測增長率（t = 0–5）</th><td class="numeric" id="ref-measured">—</td><td class="numeric" id="trial-measured">—</td></tr>
-        <tr><th scope="row">平均組成 c̄</th><td class="numeric" id="ref-mean"></td><td class="numeric" id="trial-mean"></td></tr>
+        <tr><th scope="row">解析增長率 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi></mrow><annotation encoding="application/x-tex">\sigma</annotation></semantics></math></th><td class="numeric" id="ref-sigma"></td><td class="numeric" id="trial-sigma"></td></tr>
+        <tr><th scope="row">量測增長率（<math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>t</mi><mo>≤</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">0\le t\le 5</annotation></semantics></math>）</th><td class="numeric" id="ref-measured">—</td><td class="numeric" id="trial-measured">—</td></tr>
+        <tr><th scope="row">平均組成 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>c</mi><mo>ˉ</mo></mover></mrow><annotation encoding="application/x-tex">\bar c</annotation></semantics></math></th><td class="numeric" id="ref-mean"></td><td class="numeric" id="trial-mean"></td></tr>
         <tr><th scope="row">濃度最小值 / 最大值</th><td class="numeric" id="ref-span"></td><td class="numeric" id="trial-span"></td></tr>
-        <tr><th scope="row">自由能變化 ΔF/ℓ</th><td class="numeric" id="ref-free"></td><td class="numeric" id="trial-free"></td></tr>
-        <tr><th scope="row">化學勢最大差 Δμ</th><td class="numeric" id="ref-mu"></td><td class="numeric" id="trial-mu"></td></tr>
-        <tr><th scope="row">通量峰值 max |J|</th><td class="numeric" id="ref-flux"></td><td class="numeric" id="trial-flux"></td></tr>
+        <tr><th scope="row">自由能變化 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>F</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">ℓ</mi></mrow><annotation encoding="application/x-tex">\Delta F/\ell</annotation></semantics></math></th><td class="numeric" id="ref-free"></td><td class="numeric" id="trial-free"></td></tr>
+        <tr><th scope="row">化學勢最大差 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>μ</mi></mrow><annotation encoding="application/x-tex">\Delta\mu</annotation></semantics></math></th><td class="numeric" id="ref-mu"></td><td class="numeric" id="trial-mu"></td></tr>
+        <tr><th scope="row">通量峰值 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mo stretchy="false">∣</mo><mi>J</mi><mo stretchy="false">∣</mo></mrow><annotation encoding="application/x-tex">\max\lvert J\rvert</annotation></semantics></math></th><td class="numeric" id="ref-flux"></td><td class="numeric" id="trial-flux"></td></tr>
         <tr><th scope="row">時段首尾最大濃度差</th><td class="numeric" id="ref-drift">—</td><td class="numeric" id="trial-drift">—</td></tr>
         <tr><th scope="row">近似靜止檢查</th><td class="stationarity" id="ref-stationarity">待觀察</td><td class="stationarity" id="trial-stationarity">待觀察</td></tr>
       </tbody>
     </table>
-    <p class="table-note">σ &gt; 0 表示波幅成長。濃度進入非線性演化後，初期的指數律會逐漸失準。數值皆使用無因次單位。</p>
+    <p class="table-note"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sigma&gt;0</annotation></semantics></math> 表示波幅成長。濃度進入非線性演化後，初期的指數律會逐漸失準。數值皆使用無因次單位。</p>
     <p class="table-note" id="stationarity-window"></p>
   </section>
 
@@ -320,26 +338,32 @@
     <div class="model-body">
       <section>
         <h3>系統與化學勢</h3>
-        <p>等溫的一維週期系統，總組成固定，移動率 M 與界面係數 κ 皆為 1。c 是 A 的分率，初始 c = 0.5 + 0.02 cos(qx)。域長 ℓ = 64，q = 2πm/ℓ。</p>
-        <p class="math">r = T/T<sub>c</sub>，k<sub>B</sub>T<sub>c</sub> = Ω/2<br>
-          f̂(c) = c(1 − c) + (r/2)[c ln c + (1 − c) ln(1 − c)]<br>
-          F = ∫[f̂(c) + (κ/2)(∂<sub>x</sub>c)²] dx<br>
-          μ = f̂′(c) − κ∂<sub>x</sub>²c<br>
-          ∂<sub>t</sub>c = −∂<sub>x</sub>J，J = −M∂<sub>x</sub>μ</p>
-        <p>μ 表示 A 與 B 的交換化學勢。正通量表示 A 於格點之間沿 +x 方向傳輸。</p>
+        <p>等溫的一維週期系統，總組成固定，域長 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">ℓ</mi><mo>=</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">\ell=64</annotation></semantics></math>。移動率與界面係數取 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mi>κ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">M=\kappa=1</annotation></semantics></math>。<math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math> 是 A 的分率。</p>
+        <div class="math-block">
+          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>c</mi><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mn>0</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0.5</mn><mo>+</mo><mn>0.02</mn><mtext> </mtext><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>q</mi><mi>x</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><mspace width="1em"/><mi>q</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi><mi>m</mi></mrow><mi mathvariant="normal">ℓ</mi></mfrac></mrow><annotation encoding="application/x-tex">c(x,0)=0.5+0.02\,\cos(qx),\quad q=\frac{2\pi m}{\ell}</annotation></semantics></math>
+          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>r</mi><mo>=</mo><mfrac><mi>T</mi><msub><mi>T</mi><mi>c</mi></msub></mfrac><mo separator="true">,</mo><mspace width="1em"/><msub><mi>k</mi><mi mathvariant="normal">B</mi></msub><msub><mi>T</mi><mi>c</mi></msub><mo>=</mo><mfrac><mi mathvariant="normal">Ω</mi><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">r=\frac{T}{T_c},\quad k_{\mathrm{B}}T_c=\frac{\Omega}{2}</annotation></semantics></math>
+          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mover accent="true"><mi>f</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo><mo>=</mo><mi>c</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>c</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\hat f(c)=c(1-c)</annotation></semantics></math>
+          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mspace width="1em"/><mo>+</mo><mfrac><mi>r</mi><mn>2</mn></mfrac><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">[</mo><mi>c</mi><mtext> </mtext><mi>ln</mi><mo>⁡</mo><mi>c</mi><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>c</mi><mo stretchy="false">)</mo><mtext> </mtext><mi>ln</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>c</mi><mo stretchy="false">)</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">]</mo></mrow><annotation encoding="application/x-tex">\quad+\frac{r}{2}\big[c\,\ln c+(1-c)\,\ln(1-c)\big]</annotation></semantics></math>
+          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>F</mi><mo>=</mo><mo>∫</mo><mtext> ⁣</mtext><mrow><mo fence="true">[</mo><mover accent="true"><mi>f</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo><mo>+</mo><mfrac><mi>κ</mi><mn>2</mn></mfrac><mo stretchy="false">(</mo><msub><mi mathvariant="normal">∂</mi><mi>x</mi></msub><mi>c</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo fence="true">]</mo></mrow><mi mathvariant="normal">d</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">F=\int\!\left[\hat f(c)+\frac{\kappa}{2}(\partial_x c)^2\right]\mathrm{d}x</annotation></semantics></math>
+          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>μ</mi><mo>=</mo><msup><mover accent="true"><mi>f</mi><mo>^</mo></mover><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo><mo>−</mo><mi>κ</mi><msubsup><mi mathvariant="normal">∂</mi><mi>x</mi><mn>2</mn></msubsup><mi>c</mi></mrow><annotation encoding="application/x-tex">\mu=\hat f^{\prime}(c)-\kappa\partial_x^2 c</annotation></semantics></math>
+          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi mathvariant="normal">∂</mi><mi>t</mi></msub><mi>c</mi><mo>=</mo><mo>−</mo><msub><mi mathvariant="normal">∂</mi><mi>x</mi></msub><mi>J</mi><mo separator="true">,</mo><mspace width="1em"/><mi>J</mi><mo>=</mo><mo>−</mo><mi>M</mi><mtext> </mtext><msub><mi mathvariant="normal">∂</mi><mi>x</mi></msub><mi>μ</mi></mrow><annotation encoding="application/x-tex">\partial_t c=-\partial_x J,\quad J=-M\,\partial_x\mu</annotation></semantics></math>
+        </div>
+        <p><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi></mrow><annotation encoding="application/x-tex">\mu</annotation></semantics></math> 表示 A 與 B 的交換化學勢。正通量表示 A 於格點之間沿 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">+x</annotation></semantics></math> 方向傳輸。</p>
       </section>
       <section>
         <h3>先做解析預測</h3>
-        <p class="math">σ(q) = −Mq²[f̂″(0.5) + κq²]<br>
-          f̂″(0.5) = 2(r − 1)</p>
+        <div class="math-block">
+          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>σ</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mi>M</mi><msup><mi>q</mi><mn>2</mn></msup><mtext> ⁣</mtext><mrow><mo fence="true">[</mo><msup><mover accent="true"><mi>f</mi><mo>^</mo></mover><mrow><mo mathvariant="normal">′</mo><mo mathvariant="normal">′</mo></mrow></msup><mo stretchy="false">(</mo><mn>0.5</mn><mo stretchy="false">)</mo><mo>+</mo><mi>κ</mi><msup><mi>q</mi><mn>2</mn></msup><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">\sigma(q)=-Mq^2\!\left[\hat f&#x27;&#x27;(0.5)+\kappa q^2\right]</annotation></semantics></math>
+          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mover accent="true"><mi>f</mi><mo>^</mo></mover><mrow><mo mathvariant="normal">′</mo><mo mathvariant="normal">′</mo></mrow></msup><mo stretchy="false">(</mo><mn>0.5</mn><mo stretchy="false">)</mo><mo>=</mo><mn>2</mn><mo stretchy="false">(</mo><mi>r</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\hat f&#x27;&#x27;(0.5)=2(r-1)</annotation></semantics></math>
+        </div>
         <p>高溫時起伏衰減。低溫時，界面能仍會壓低短波成長。體相共存組成由對稱共切線求得。週期域內若所選波模衰減，且缺少其他擾動，可能在觀察時間內維持近乎均勻。</p>
         <p>有限波長會讓相鄰界面彼此影響，模擬的濃度極值可能略偏離體相共存值。</p>
       </section>
       <section>
         <h3>再用數值檢查</h3>
-        <p>128 格守恆有限差分，Δx = 0.5，顯式時間步長 Δt = 0.003125。相鄰格子的通量成對進出，因此平均組成應維持在 0.5，僅有浮點誤差。</p>
-        <p>量測率由 t = 0 與 5 的指定餘弦波幅取對數比，分母為 5。有限格距、有限步長與有限初始振幅都會讓它與連續解析值略有差異。模擬顯示至 t = 240。</p>
-        <p id="stationarity-method"></p>
+        <p>128 格守恆有限差分，<math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>x</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">\Delta x=0.5</annotation></semantics></math>，顯式時間步長 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi><mo>=</mo><mn>0.003125</mn></mrow><annotation encoding="application/x-tex">\Delta t=0.003125</annotation></semantics></math>。相鄰格子的通量成對進出，因此平均組成應維持在 0.5，僅有浮點誤差。</p>
+        <p>量測率由 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t=0</annotation></semantics></math> 與 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">t=5</annotation></semantics></math> 的指定餘弦波幅取對數比，分母為 5。有限格距、有限步長與有限初始振幅都會讓它與連續解析值略有差異。模擬顯示至 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>240</mn></mrow><annotation encoding="application/x-tex">t=240</annotation></semantics></math>。</p>
+        <p>近似靜止採用教學用的無因次門檻。每 <span id="stationarity-duration"></span> 個時間單位檢查一次，需同時滿足 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>μ</mi><mo>≤</mo><mn id="potential-tolerance">0.0001</mn></mrow><annotation encoding="application/x-tex">\Delta\mu\le 0.0001</annotation></semantics></math>、<math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mo stretchy="false">∣</mo><mi>J</mi><mo stretchy="false">∣</mo><mo>≤</mo><mn id="flux-tolerance">0.00005</mn></mrow><annotation encoding="application/x-tex">\max\lvert J\rvert\le 0.00005</annotation></semantics></math>，以及同一格點在時段首尾的最大濃度差 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn id="drift-tolerance">0.001</mn></mrow><annotation encoding="application/x-tex">\le 0.001</annotation></semantics></math>。結果描述當前觀察時段，其他波模仍可能不穩定。</p>
       </section>
     </div>
   </details>
@@ -536,9 +560,9 @@ const MANUAL_STEP = 20;
 const PLOT_SAMPLES = 200;
 const POSITION_TICKS = [0, 16, 32, 48, LENGTH].map(value => [value, String(value)]);
 const PROFILE_FIELDS = {
-  concentration: { key: "c", symbol: "c", title: "濃度剖面", description: "A 的分率 c 隨位置 x 的分布" },
-  potential: { key: "mu", symbol: "μ", title: "化學勢剖面", description: "A 與 B 的交換化學勢 μ 隨位置 x 的分布" },
-  flux: { key: "flux", symbol: "J", title: "通量剖面", description: "J > 0 表示 A 朝 +x 傳輸。J < 0 表示朝 −x 傳輸。" }
+  concentration: { key: "c", title: "濃度剖面", description: "A 的分率隨位置的分布" },
+  potential: { key: "mu", title: "化學勢剖面", description: "A 與 B 的交換化學勢隨位置的分布" },
+  flux: { key: "flux", title: "通量剖面", description: "正通量表示 A 沿位置軸的正方向傳輸，負通量表示反向傳輸。" }
 };
 
 let reference;
@@ -568,7 +592,7 @@ function setText(element, text) {
   if (element.textContent !== text) element.textContent = text;
 }
 
-function plot(canvas, xBounds, yBounds, xTicks, yTicks, xLabel, yLabel) {
+function plot(canvas, xBounds, yBounds, xTicks, yTicks) {
   const { width, height } = canvas.getBoundingClientRect();
   if (width < 1 || height < 1) return null;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -616,11 +640,6 @@ function plot(canvas, xBounds, yBounds, xTicks, yTicks, xLabel, yLabel) {
     ctx.textAlign = "center";
     ctx.fillText(label, col, bottom + 13);
   }
-  ctx.font = "italic 13px Georgia, serif";
-  ctx.textAlign = "left";
-  ctx.fillText(yLabel, left, 10);
-  ctx.textAlign = "right";
-  ctx.fillText(xLabel, width - 4, bottom + 13);
   return { ctx, x, y };
 }
 
@@ -652,13 +671,13 @@ function drawPeriodicField(chart, values, atFaces, color, dashed) {
 
 function drawProfile() {
   const view = profileView.value;
-  const { key, symbol } = PROFILE_FIELDS[view];
+  const { key } = PROFILE_FIELDS[view];
   const limit = profileLimits[view];
   const yBounds = view === "concentration" ? [0, 1] : [-limit, limit];
   const yTicks = view === "concentration"
     ? [0, .25, .5, .75, 1].map(value => [value, String(value)])
     : [-limit, -limit / 2, 0, limit / 2, limit].map(value => [value, value ? value.toExponential(1) : "0"]);
-  const chart = plot(profileCanvas, [0, LENGTH], yBounds, POSITION_TICKS, yTicks, "x", symbol);
+  const chart = plot(profileCanvas, [0, LENGTH], yBounds, POSITION_TICKS, yTicks);
   if (!chart) return;
   drawPeriodicField(chart, trial[key], view === "flux", palette.trial, false);
   drawPeriodicField(chart, reference[key], view === "flux", palette.high, true);
@@ -671,6 +690,9 @@ function updateProfileView() {
   setText($("profile-description"), description);
   profileCanvas.setAttribute("aria-label", "比較對照組與試驗組的" + title + "，數值摘要見下方檢查表。");
   $("profile-scale-note").hidden = view === "concentration";
+  for (const label of profileCanvas.parentElement.querySelectorAll("[data-field]")) {
+    label.hidden = label.dataset.field !== view;
+  }
   drawProfile();
 }
 
@@ -692,7 +714,7 @@ function drawLandscape() {
     yTicks.push([tick, tick.toFixed(2)]);
   }
   const chart = plot(landscapeCanvas, [0, 1], [targetMin - .003, targetMax],
-    [0, .25, .5, .75, 1].map(value => [value, String(value)]), yTicks, "c", "f̂(c) − f̂(0.5)");
+    [0, .25, .5, .75, 1].map(value => [value, String(value)]), yTicks);
   if (!chart) return;
   series(chart, trialEnergy, i => i / PLOT_SAMPLES, palette.trial);
   series(chart, referenceEnergy, i => i / PLOT_SAMPLES, palette.high, true);
@@ -737,7 +759,7 @@ function renderReadouts(side, run, data) {
 }
 
 function renderProgress() {
-  setText($("time"), "t = " + (trial.elapsedSteps * DT).toFixed(1));
+  setText($("time"), (trial.elapsedSteps * DT).toFixed(1));
   const referenceData = reference.readings();
   const trialData = trial.readings();
   growProfileLimit("potential", Math.max(referenceData.peakPotential, trialData.peakPotential));
@@ -747,8 +769,8 @@ function renderProgress() {
   renderReadouts("trial", trial, trialData);
   const sample = trial.stationarity;
   setText($("stationarity-window"), sample
-    ? "近似靜止檢查採用最近完整時段 t = " + (sample.endTime - STATIONARITY_WINDOW) + "–" + sample.endTime + "。"
-    : "近似靜止檢查會在 t = " + STATIONARITY_WINDOW + " 首次取樣。");
+    ? "近似靜止檢查採用最近完整時段 " + (sample.endTime - STATIONARITY_WINDOW) + "–" + sample.endTime + "。"
+    : "近似靜止檢查會在第 " + STATIONARITY_WINDOW + " 個時間單位首次取樣。");
 }
 
 function renderPredictions(mode) {
@@ -756,22 +778,24 @@ function renderPredictions(mode) {
   const { q, curvature, sigma } = trialPrediction;
   setText($("temperature-value"), temperature.toFixed(2));
   temperatureInput.setAttribute("aria-valuetext", temperature.toFixed(2) + " 倍臨界溫度");
-  setText($("wave-detail"), "波長 λ = " + (LENGTH / mode).toFixed(2));
+  setText($("wave-value"), (LENGTH / mode).toFixed(2));
   setText($("profile-trial"), "試驗組 " + temperature.toFixed(2));
   const outcome = sigma > 1e-10 ? "放大" : sigma < -1e-10 ? "衰減" : "線性中性";
   setText($("trend"), outcome);
-  setText($("trend-detail"), "波數 q = " + q.toFixed(3));
+  setText($("wave-number"), q.toFixed(3));
   setText($("curvature"), signed(curvature));
   setText($("curvature-detail"), curvature < 0 ? "自由能中心向下彎" : curvature > 0 ? "自由能中心向上彎" : "臨界點的二階曲率為零");
   setText($("equilibrium-label"), coexistence ? "試驗組體相平衡參考" : "試驗組平衡組成");
   setText($("equilibrium"), coexistence ? coexistence.map(c => c.toFixed(3)).join(" / ") : "0.500");
   setText($("equilibrium-detail"), coexistence ? "對稱共切線給出的組成" : "由總組成決定的均勻態");
+  $("cutoff-note").hidden = curvature >= 0;
   if (curvature < 0) {
     const cutoff = 2 * Math.PI * Math.sqrt(KAPPA / -curvature);
     const expectation = outcome === "放大" ? "所選起伏會先放大，並可能形成兩相。"
       : outcome === "衰減" ? "所選起伏會衰減，在只有這個初始波模時，預期組成趨於均勻。"
       : "所選起伏在線性近似下的增長率約為零。";
-    setText($("prediction-note"), "低溫下波長大於 " + cutoff.toFixed(2) + " 的微小起伏會成長。" + expectation);
+    setText($("cutoff-value"), cutoff.toFixed(2));
+    setText($("prediction-note"), expectation);
   } else {
     setText($("prediction-note"), "中心曲率大於或等於零，所有非零波數的起伏都會衰減，組成趨向均勻。");
   }
@@ -838,7 +862,7 @@ function advanceBoth(steps) {
   renderProgress();
   if (trial.elapsedSteps === MAX_STEPS) {
     stopAnimation();
-    syncControls("已到觀察終點 t = " + MAX_TIME + "。試驗組" + stationarityLabel(trial.stationarity) + "。");
+    syncControls("已到第 " + MAX_TIME + " 個時間單位。試驗組" + stationarityLabel(trial.stationarity) + "。");
   }
 }
 
@@ -893,10 +917,10 @@ const resizeObserver = new ResizeObserver(() => {
 });
 
 const tolerance = STATIONARITY_TOLERANCE;
-setText($("stationarity-method"), "近似靜止採用教學用的無因次門檻。每 " + STATIONARITY_WINDOW +
-  " 個時間單位檢查一次，需同時滿足 Δμ ≤ " + tolerance.potentialSpread +
-  "、max |J| ≤ " + tolerance.peakFlux + "，以及同一格點在時段首尾的最大濃度差 ≤ " + tolerance.drift +
-  "。結果描述當前觀察時段，其他波模仍可能不穩定。");
+setText($("stationarity-duration"), String(STATIONARITY_WINDOW));
+setText($("potential-tolerance"), String(tolerance.potentialSpread));
+setText($("flux-tolerance"), String(tolerance.peakFlux));
+setText($("drift-tolerance"), String(tolerance.drift));
 reset("已載入初始條件。先看預測，再開始模擬。");
 updateProfileView();
 resizeObserver.observe(profileCanvas);
