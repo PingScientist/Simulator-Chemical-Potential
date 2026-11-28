@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>化學勢實驗室｜混合與自旋分解</title>
+<style>
+  :root {
+    --paper: #f5f5ee;
+    --surface: #fffef8;
+    --ink: #1e2b24;
+    --muted: #525f55;
+    --line: #d9ded2;
+    --grid: #e4e7df;
+    --green: #234b3c;
+    --green-light: #e6eee4;
+    --high: #246a70;
+    --trial: #a34625;
+    --trial-light: #f8ece2;
+    --serif: "Songti TC", "Noto Serif TC", "PMingLiU", Georgia, serif;
+    --sans: system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { color-scheme: light; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 var(--sans); }
+  h1, h2, h3, p, figure { margin: 0; }
+  a { color: var(--green); text-underline-offset: 4px; }
+  button, input { font: inherit; }
+  button, summary, input[type="range"] { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--high); outline-offset: 4px; }
+  [hidden] { display: none !important; }
+  .shell { width: min(1280px, calc(100% - 72px)); margin-inline: auto; }
+  .masthead {
+    min-height: 67px; display: flex; justify-content: space-between; gap: 16px;
+    align-items: center; border-bottom: 1px solid var(--line);
+  }
+  .wordmark { display: flex; align-items: center; gap: 11px; color: var(--green); font-weight: 750; }
+  .mark {
+    display: grid; place-items: center; width: 30px; height: 30px;
+    border: 1px solid var(--green); border-radius: 50%; font: italic 19px Georgia, serif;
+  }
+  .masthead a { display: inline-flex; align-items: center; min-height: 44px; font-size: .86rem; }
+  .intro {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, .37fr);
+    align-items: end; column-gap: 44px; padding: 35px 0 31px;
+  }
+  h1 {
+    font: 800 clamp(2.3rem, 4.6vw, 4.15rem)/1.13 var(--serif);
+    letter-spacing: -.045em; text-wrap: balance;
+  }
+  .intro p { margin-top: 12px; color: var(--muted); }
+  .lead-equation {
+    border-left: 2px solid var(--green); padding: 5px 0 5px 18px;
+    color: var(--green);
+  }
+  .lead-equation span { display: block; font-size: .79rem; font-weight: 700; }
+  .lead-equation .math { font: italic clamp(1.13rem, 2.1vw, 1.55rem)/1.4 Georgia, serif; margin-top: 4px; }
+
+  .workbench { display: grid; grid-template-columns: 268px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .panel { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; }
+  .control-panel { padding: 19px 18px 17px; }
+  h2 { font-size: 1.08rem; line-height: 1.4; }
+  h3 { font-size: .95rem; }
+  .lede, .muted { color: var(--muted); }
+  .lede { margin-top: 5px; font-size: .88rem; }
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  legend { padding: 0; }
+  .control-block { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 13px; }
+  .field-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: .88rem; font-weight: 700; }
+  .temp-value { color: var(--trial); font: 700 1rem var(--mono); white-space: nowrap; }
+  input[type="range"] { display: block; margin: 0; width: 100%; height: 44px; accent-color: var(--trial); }
+  .range-marks { display: flex; justify-content: space-between; color: var(--muted); font: .72rem var(--mono); margin: -4px 2px 0; }
+  .wave-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+  .wave-option { position: relative; }
+  .wave-option input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
+  .wave-option span {
+    display: grid; place-content: center; min-height: 50px; text-align: center; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 7px; font-size: .79rem; line-height: 1.22;
+  }
+  .wave-option small { font: .68rem var(--mono); display: block; margin-top: 3px; }
+  .wave-option input:checked + span { color: var(--green); background: var(--green-light); border-color: var(--green); font-weight: 750; }
+  .wave-option input:focus-visible + span { outline: 3px solid var(--high); outline-offset: 2px; }
+  .wave-detail { margin-top: 7px; font-size: .77rem; }
+  .buttons { display: grid; gap: 7px; grid-template-columns: 1fr 1fr; }
+  button {
+    min-height: 44px; border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px;
+    color: var(--green); background: var(--surface); font-size: .84rem; font-weight: 750;
+    touch-action: manipulation;
+  }
+  button:hover:not(:disabled) { border-color: var(--green); background: var(--green-light); }
+  button:disabled { color: var(--muted); opacity: .55; cursor: default; }
+  #run { grid-column: 1 / -1; color: #fff; background: var(--green); border-color: var(--green); }
+  #run:hover:not(:disabled) { background: #16382b; }
+  .status { margin-top: 8px; min-height: 2.8em; font-size: .76rem; color: var(--muted); }
+  .error { margin-top: 9px; padding: 8px; background: var(--trial-light); color: var(--trial); border-radius: 6px; font-size: .82rem; }
+
+  .experiment { display: grid; gap: 13px; min-width: 0; }
+  .chart-grid { display: grid; grid-template-columns: minmax(0, 1.47fr) minmax(0, 1fr); gap: 13px; }
+  .plot-card { padding: 16px 16px 10px; min-width: 0; }
+  .plot-head { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
+  .plot-head p { font-size: .78rem; margin-top: 3px; color: var(--muted); }
+  .clock {
+    flex-shrink: 0; align-self: start; border-radius: 4px; padding: 4px 7px;
+    background: var(--green-light); color: var(--green); font: 700 .76rem var(--mono);
+  }
+  .plot { display: block; width: 100%; height: 230px; margin: 7px 0 1px; }
+  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 15px; min-height: 24px; font-size: .74rem; color: var(--muted); }
+  .legend .key { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .line-symbol { width: 19px; border-top: 2px solid var(--trial); }
+  .line-symbol.high { border-top: 2px dashed var(--high); }
+  .point-symbol { width: 8px; height: 8px; border: 2px solid var(--trial); border-radius: 100%; }
+  .predictions {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 0; list-style: none;
+    margin: 0; overflow: hidden;
+  }
+  .predictions li { padding: 13px 16px 12px; min-width: 0; }
+  .predictions li + li { border-left: 1px solid var(--line); }
+  .predictions span, .predictions small { display: block; color: var(--muted); font-size: .75rem; }
+  .predictions strong { display: block; color: var(--green); font-size: 1.13rem; margin: 2px 0; }
+  .predictions .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .predictions li:first-child { background: var(--trial-light); }
+  .predictions li:first-child strong { color: var(--trial); }
+
+  .verification { margin-top: 24px; padding: 19px 21px 16px; }
+  .verification .lede { margin-bottom: 11px; }
+  table { width: 100%; border-collapse: collapse; font-size: .87rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 9px 8px; text-align: right; vertical-align: top; border-top: 1px solid var(--line); }
+  th:first-child, td:first-child { padding-left: 0; text-align: left; }
+  th:last-child, td:last-child { padding-right: 0; }
+  thead th { font-weight: 750; }
+  tbody th { font-weight: 550; }
+  .ref-text { color: var(--high); }
+  .trial-text { color: var(--trial); }
+  .numeric { font-family: var(--mono); }
+  .table-note { margin-top: 8px; color: var(--muted); font-size: .77rem; }
+  .model {
+    margin: 15px 0 27px; padding: 0 21px; border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .model summary { min-height: 50px; padding: 13px 0; color: var(--green); font-weight: 750; }
+  .model[open] summary { margin-bottom: 3px; }
+  .model-body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 23px; padding-bottom: 19px; }
+  .model-body p { margin-top: 7px; color: var(--muted); font-size: .86rem; }
+  .model-body .math { font: 1.04rem/1.55 Georgia, serif; color: var(--ink); }
+  footer { padding: 0 0 24px; color: var(--muted); font-size: .74rem; }
+
+  @media (max-width: 1090px) {
+    .shell { width: calc(100% - 44px); }
+    .workbench { grid-template-columns: 230px minmax(0, 1fr); }
+    .chart-grid { grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); }
+    .plot-card { padding-inline: 12px; }
+    .legend { column-gap: 9px; }
+  }
+  @media (max-width: 900px) {
+    .workbench { grid-template-columns: 1fr; }
+    .control-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+    .control-panel > header, .execution { grid-column: 1 / -1; }
+    .buttons { grid-template-columns: 1.3fr 1fr 1fr; }
+    #run { grid-column: auto; }
+    .status { min-height: 0; }
+  }
+  @media (max-width: 650px) {
+    .shell { width: calc(100% - 30px); }
+    .intro { grid-template-columns: 1fr; padding: 24px 0; row-gap: 14px; }
+    .intro p { font-size: .91rem; }
+    .lead-equation { padding-block: 1px; }
+    .chart-grid, .model-body { grid-template-columns: 1fr; }
+    .plot { height: 200px; }
+    .predictions li { padding: 9px; }
+    .predictions span, .predictions small { font-size: .71rem; }
+    .predictions strong { font-size: .95rem; overflow-wrap: anywhere; }
+    .verification { padding: 14px 12px; }
+    table { font-size: .77rem; }
+    th, td { padding-inline: 4px; }
+    .model { padding-inline: 5px; }
+  }
+</style>
+</head>
+<body>
+<header class="shell masthead">
+  <div class="wordmark"><span class="mark" aria-hidden="true">μ</span>化學勢實驗室</div>
+  <a href="#model" id="model-link">模型與驗證 ↓</a>
+</header>
+<main class="shell">
+  <section class="intro" aria-labelledby="title">
+    <div>
+      <h1 id="title">降溫後，混合物為什麼會分相？</h1>
+      <p>從一樣的濃度起伏出發，比較兩個溫度下，化學勢如何驅動二元混合物演化。</p>
+    </div>
+    <div class="lead-equation">
+      <span>粒子通量沿化學勢降低的方向</span>
+      <div class="math">J = −M ∂<sub>x</sub>μ</div>
+    </div>
+  </section>
+
+  <section class="workbench" aria-label="混合與自旋分解實驗">
+    <aside class="panel control-panel" aria-labelledby="control-title">
+      <header>
+        <h2 id="control-title">實驗條件</h2>
+        <p class="lede">對照組固定在 1.20 T<sub>c</sub>。</p>
+      </header>
+      <div class="control-block">
+        <div class="field-head">
+          <label for="temperature">試驗組溫度 T/T<sub>c</sub></label>
+          <output class="temp-value" for="temperature" id="temperature-value">0.80</output>
+        </div>
+        <input type="range" id="temperature" min="0.70" max="1.30" step="0.01" value="0.80"
+               aria-describedby="temperature-marks">
+        <div id="temperature-marks" class="range-marks"><span>0.70</span><span>1.00 臨界</span><span>1.30</span></div>
+      </div>
+      <div class="control-block">
+        <fieldset>
+          <legend class="field-head">初始濃度起伏</legend>
+          <div class="wave-options">
+            <label class="wave-option"><input type="radio" name="mode" value="1"><span>長波<small>m = 1</small></span></label>
+            <label class="wave-option"><input type="radio" name="mode" value="3" checked><span>中波<small>m = 3</small></span></label>
+            <label class="wave-option"><input type="radio" name="mode" value="8"><span>短波<small>m = 8</small></span></label>
+          </div>
+          <p class="wave-detail muted" id="wave-detail">波長 λ = 21.33</p>
+        </fieldset>
+      </div>
+      <div class="control-block execution">
+        <div class="buttons">
+          <button type="button" id="run">開始模擬</button>
+          <button type="button" id="step" aria-label="推進 20 個模擬時間單位">推進 20</button>
+          <button type="button" id="reset">重設</button>
+        </div>
+        <p class="status" id="status" role="status">已載入初始條件。先看預測，再開始模擬。</p>
+        <p class="error" id="error" role="alert" hidden></p>
+        <noscript><p class="error">請啟用 JavaScript 以執行模擬。</p></noscript>
+      </div>
+    </aside>
+
+    <div class="experiment">
+      <div class="chart-grid">
+        <figure class="panel plot-card" aria-labelledby="profile-title">
+          <div class="plot-head">
+            <div><h2 id="profile-title">濃度剖面</h2><p>A 的分率 c 隨位置 x 的分布</p></div>
+            <span class="clock" id="time">t = 0.0</span>
+          </div>
+          <canvas class="plot" id="profile" role="img" aria-label="對照組與試驗組的濃度隨位置變化，數值摘要見下方檢查表。"></canvas>
+          <figcaption class="legend">
+            <span class="key"><i class="line-symbol high"></i>對照組 1.20</span>
+            <span class="key"><i class="line-symbol"></i><span id="profile-trial">試驗組 0.80</span></span>
+          </figcaption>
+        </figure>
+        <figure class="panel plot-card" aria-labelledby="energy-title">
+          <div class="plot-head"><div><h2 id="energy-title">自由能曲線</h2><p>局部自由能相對於 c = 0.5</p></div></div>
+          <canvas class="plot" id="landscape" role="img" aria-label="對照組和試驗組的局部自由能隨組成 c 變化。"></canvas>
+          <figcaption class="legend">
+            <span class="key" id="coexist-key"><i class="point-symbol"></i>試驗組體相共存點</span>
+            <span id="uniform-key" hidden>試驗組最低點在 c = 0.5</span>
+          </figcaption>
+        </figure>
+      </div>
+      <ul class="panel predictions" aria-label="試驗組解析預測">
+        <li><span>試驗組起伏</span><strong id="trend">放大</strong><small id="trend-detail">波數 q = 0.295</small></li>
+        <li><span>試驗組中心曲率 f̂″(0.5)</span><strong class="num" id="curvature">−0.400</strong><small id="curvature-detail">自由能中心向下彎</small></li>
+        <li><span id="equilibrium-label">試驗組體相共存</span><strong class="num" id="equilibrium">0.145 / 0.855</strong><small id="equilibrium-detail">對稱共切線預測</small></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="panel verification" id="verification" aria-labelledby="verification-title">
+    <h2 id="verification-title">用理論核對模擬</h2>
+    <p class="lede">比較同一個濃度波的解析增長率與模擬初期量測，並檢查組成守恆。</p>
+    <table>
+      <thead>
+        <tr><th scope="col">檢查量</th><th scope="col" class="ref-text">對照組</th><th scope="col" class="trial-text">試驗組</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">解析增長率 σ</th><td class="numeric" id="ref-sigma"></td><td class="numeric" id="trial-sigma"></td></tr>
+        <tr><th scope="row">量測增長率（t = 0–5）</th><td class="numeric" id="ref-measured">—</td><td class="numeric" id="trial-measured">—</td></tr>
+        <tr><th scope="row">平均組成 c̄</th><td class="numeric" id="ref-mean"></td><td class="numeric" id="trial-mean"></td></tr>
+        <tr><th scope="row">濃度最小值 / 最大值</th><td class="numeric" id="ref-span"></td><td class="numeric" id="trial-span"></td></tr>
+        <tr><th scope="row">自由能變化 ΔF/ℓ</th><td class="numeric" id="ref-free"></td><td class="numeric" id="trial-free"></td></tr>
+        <tr><th scope="row">化學勢最大差 Δμ</th><td class="numeric" id="ref-mu"></td><td class="numeric" id="trial-mu"></td></tr>
+      </tbody>
+    </table>
+    <p class="table-note">σ &gt; 0 表示波幅成長。濃度進入非線性演化後，初期的指數律會逐漸失準。數值皆使用無因次單位。</p>
+  </section>
+
+  <details class="model" id="model">
+    <summary>模型方程、適用範圍與數值方法</summary>
+    <div class="model-body">
+      <section>
+        <h3>系統與化學勢</h3>
+        <p>等溫的一維週期系統，總組成固定，移動率 M 與界面係數 κ 皆為 1。c 是 A 的分率，初始 c = 0.5 + 0.02 cos(qx)。域長 ℓ = 64，q = 2πm/ℓ。</p>
+        <p class="math">r = T/T<sub>c</sub>，k<sub>B</sub>T<sub>c</sub> = Ω/2<br>
+          f̂(c) = c(1 − c) + (r/2)[c ln c + (1 − c) ln(1 − c)]<br>
+          F = ∫[f̂(c) + (κ/2)(∂<sub>x</sub>c)²] dx<br>
+          μ = f̂′(c) − κ∂<sub>x</sub>²c<br>
+          ∂<sub>t</sub>c = −∂<sub>x</sub>J，J = −M∂<sub>x</sub>μ</p>
+      </section>
+      <section>
+        <h3>先做解析預測</h3>
+        <p class="math">σ(q) = −Mq²[f̂″(0.5) + κq²]<br>
+          f̂″(0.5) = 2(r − 1)</p>
+        <p>高溫時起伏衰減。低溫時，界面能仍會壓低短波成長。體相共存組成由對稱共切線求得。週期域內若所選波模衰減，且缺少其他擾動，可能在觀察時間內維持近乎均勻。</p>
+        <p>有限波長會讓相鄰界面彼此影響，模擬的濃度極值可能略偏離體相共存值。化學勢趨於一致、淨通量趨近零是判斷演化是否接近靜止的依據。</p>
+      </section>
+      <section>
+        <h3>再用數值檢查</h3>
+        <p>128 格守恆有限差分，Δx = 0.5，顯式時間步長 Δt = 0.003125。相鄰格子的通量成對進出，因此平均組成應維持在 0.5，僅有浮點誤差。</p>
+        <p>量測率由 t = 0 與 5 的指定餘弦波幅取對數比，分母為 5。有限格距、有限步長與有限初始振幅都會讓它與連續解析值略有差異。模擬顯示至 t = 240。</p>
+      </section>
+    </div>
+  </details>
+  <footer>模型參考課程講義《Chemical potential》第 16–20 頁。</footer>
+</main>
+
+<script id="model-code">
+"use strict";
+
+const GRID_SIZE = 128;
+const LENGTH = 64;
+const DX = LENGTH / GRID_SIZE;
+const DT = 0.003125;
+const KAPPA = 1;
+const MOBILITY = 1;
+const INITIAL_MEAN = 0.5;
+const INITIAL_AMPLITUDE = 0.02;
+const MEASUREMENT_TIME = 5;
+const MAX_TIME = 240;
+const MEASUREMENT_STEP = Math.round(MEASUREMENT_TIME / DT);
+const MAX_STEPS = Math.round(MAX_TIME / DT);
+const REFERENCE_TEMP = 1.20;
+
+function localFreeEnergy(c, temperature) {
+  const mixA = c > 0 ? c * Math.log(c) : 0;
+  const mixB = c < 1 ? (1 - c) * Math.log1p(-c) : 0;
+  return c * (1 - c) + temperature * (mixA + mixB) / 2;
+}
+
+function localChemicalPotential(c, temperature) {
+  return 1 - 2 * c + temperature * Math.log(c / (1 - c)) / 2;
+}
+
+function bulkCoexistence(temperature) {
+  if (temperature >= 1) return null;
+  let lower = 0;
+  let upper = (1 - Math.sqrt(1 - temperature)) / 2;
+  // By symmetry the common tangent is horizontal at both minima.
+  for (let i = 0; i < 48; i++) {
+    const c = (lower + upper) / 2;
+    if (localChemicalPotential(c, temperature) > 0) upper = c;
+    else lower = c;
+  }
+  const c = (lower + upper) / 2;
+  return [c, 1 - c];
+}
+
+function modePrediction(temperature, mode) {
+  const q = 2 * Math.PI * mode / LENGTH;
+  const curvature = 2 * (temperature - 1);
+  return { q, curvature, sigma: -MOBILITY * q ** 2 * (curvature + KAPPA * q ** 2) };
+}
+
+function cosineMode(mode) {
+  return Float64Array.from({ length: GRID_SIZE }, (_, i) => Math.cos(2 * Math.PI * mode * i / GRID_SIZE));
+}
+
+class Mixture {
+  constructor(temperature, mode) {
+    this.temperature = temperature;
+    this.basis = cosineMode(mode);
+    this.c = this.basis.map(value => INITIAL_MEAN + INITIAL_AMPLITUDE * value);
+    this.next = new Float64Array(GRID_SIZE);
+    this.mu = new Float64Array(GRID_SIZE);
+    this.elapsedSteps = 0;
+    this.initialEnergy = this.freeEnergy();
+    this.initialAmplitude = this.amplitude();
+    this.measuredRate = null;
+  }
+
+  amplitude() {
+    let projection = 0;
+    for (let i = 0; i < GRID_SIZE; i++) {
+      projection += (this.c[i] - INITIAL_MEAN) * this.basis[i];
+    }
+    return 2 * projection / GRID_SIZE;
+  }
+
+  updateChemicalPotential() {
+    const c = this.c;
+    for (let i = 0; i < GRID_SIZE; i++) {
+      const left = i === 0 ? GRID_SIZE - 1 : i - 1;
+      const right = i === GRID_SIZE - 1 ? 0 : i + 1;
+      this.mu[i] = localChemicalPotential(c[i], this.temperature)
+        - KAPPA * (c[left] + c[right] - 2 * c[i]) / (DX * DX);
+    }
+  }
+
+  advance(steps) {
+    const scale = DT * MOBILITY / (DX * DX);
+    for (let step = 0; step < steps; step++) {
+      this.updateChemicalPotential();
+      const mu = this.mu;
+      for (let i = 0; i < GRID_SIZE; i++) {
+        const left = i === 0 ? GRID_SIZE - 1 : i - 1;
+        const right = i === GRID_SIZE - 1 ? 0 : i + 1;
+        // Difference of the fluxes through the two faces of this cell.
+        const next = this.c[i] + scale * ((mu[right] - mu[i]) - (mu[i] - mu[left]));
+        if (!(next > 0 && next < 1)) throw new Error("濃度超出模型有效範圍。請重設後再試。");
+        this.next[i] = next;
+      }
+      const previous = this.c;
+      this.c = this.next;
+      this.next = previous;
+      this.elapsedSteps++;
+      if (this.elapsedSteps === MEASUREMENT_STEP) {
+        this.measuredRate = Math.log(Math.abs(this.amplitude() / this.initialAmplitude)) / MEASUREMENT_TIME;
+      }
+    }
+  }
+
+  freeEnergy() {
+    let sum = 0;
+    for (let i = 0; i < GRID_SIZE; i++) {
+      const right = i === GRID_SIZE - 1 ? 0 : i + 1;
+      const gradient = (this.c[right] - this.c[i]) / DX;
+      sum += localFreeEnergy(this.c[i], this.temperature) + KAPPA * gradient ** 2 / 2;
+    }
+    return DX * sum;
+  }
+
+  readings() {
+    let sum = 0;
+    for (const c of this.c) sum += c;
+    this.updateChemicalPotential();
+    return {
+      mean: sum / GRID_SIZE,
+      min: Math.min(...this.c),
+      max: Math.max(...this.c),
+      change: (this.freeEnergy() - this.initialEnergy) / LENGTH,
+      spread: Math.max(...this.mu) - Math.min(...this.mu)
+    };
+  }
+}
+</script>
+<script id="interface-code">
+"use strict";
+
+const $ = id => document.getElementById(id);
+const styles = getComputedStyle(document.documentElement);
+const palette = Object.fromEntries(
+  ["surface", "muted", "grid", "line", "high", "trial"].map(name =>
+    [name, styles.getPropertyValue("--" + name).trim()]
+  )
+);
+const temperatureInput = $("temperature");
+const profileCanvas = $("profile");
+const landscapeCanvas = $("landscape");
+const runButton = $("run");
+const stepButton = $("step");
+const waveInputs = [...document.querySelectorAll('input[name="mode"]')];
+const readoutNames = ["sigma", "measured", "mean", "span", "free", "mu"];
+const readouts = Object.fromEntries(["ref", "trial"].map(prefix => [
+  prefix, Object.fromEntries(readoutNames.map(name => [name, $(prefix + "-" + name)]))
+]));
+const SIM_TIME_PER_SECOND = 27;
+const MANUAL_STEP = 20;
+const PLOT_SAMPLES = 200;
+
+let reference;
+let trial;
+let trialPrediction;
+let referencePrediction;
+let coexistence;
+let energyCurves;
+let playing = false;
+let frame = null;
+let lastFrame = null;
+let stepRemainder = 0;
+let failed = false;
+
+function signed(value, digits = 3) {
+  if (Math.abs(value) < .5 * 10 ** -digits) return (0).toFixed(digits);
+  return (value > 0 ? "+" : "−") + Math.abs(value).toFixed(digits);
+}
+
+function rateText(value) {
+  if (value === null) return "—";
+  return Math.abs(value) >= .001 ? signed(value, 5) : value.toExponential(2);
+}
+
+function setText(element, text) {
+  if (element.textContent !== text) element.textContent = text;
+}
+
+function plot(canvas, xBounds, yBounds, xTicks, yTicks, xLabel, yLabel) {
+  const { width, height } = canvas.getBoundingClientRect();
+  if (width < 1 || height < 1) return null;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const pixelsWide = Math.round(width * dpr);
+  const pixelsHigh = Math.round(height * dpr);
+  if (canvas.width !== pixelsWide || canvas.height !== pixelsHigh) {
+    canvas.width = pixelsWide;
+    canvas.height = pixelsHigh;
+  }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+
+  const left = yLabel === "c" ? 32 : 49;
+  const right = width - 29;
+  const top = 24;
+  const bottom = height - 25;
+  const [xMin, xMax] = xBounds;
+  const [yMin, yMax] = yBounds;
+  const x = value => left + (value - xMin) * (right - left) / (xMax - xMin);
+  const y = value => bottom - (value - yMin) * (bottom - top) / (yMax - yMin);
+  ctx.font = '11px "SFMono-Regular", Consolas, monospace';
+  ctx.textBaseline = "middle";
+  ctx.lineWidth = 1;
+  ctx.setLineDash([]);
+  for (const [value, label] of yTicks) {
+    const row = y(value);
+    ctx.strokeStyle = value === 0 ? palette.line : palette.grid;
+    ctx.beginPath();
+    ctx.moveTo(left, row);
+    ctx.lineTo(right, row);
+    ctx.stroke();
+    ctx.textAlign = "right";
+    ctx.fillStyle = palette.muted;
+    ctx.fillText(label, left - 6, row);
+  }
+  for (const [value, label] of xTicks) {
+    const col = x(value);
+    ctx.strokeStyle = palette.grid;
+    ctx.beginPath();
+    ctx.moveTo(col, top);
+    ctx.lineTo(col, bottom);
+    ctx.stroke();
+    ctx.fillStyle = palette.muted;
+    ctx.textAlign = "center";
+    ctx.fillText(label, col, bottom + 13);
+  }
+  ctx.font = "italic 13px Georgia, serif";
+  ctx.textAlign = "left";
+  ctx.fillText(yLabel, left, 10);
+  ctx.textAlign = "right";
+  ctx.fillText(xLabel, width - 4, bottom + 13);
+  return { ctx, x, y };
+}
+
+function series(chart, values, sampleX, color, dashed = false) {
+  const { ctx, x, y } = chart;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = dashed ? 1.65 : 2.3;
+  ctx.setLineDash(dashed ? [5, 4] : []);
+  ctx.beginPath();
+  for (let i = 0; i < values.length; i++) {
+    const px = x(sampleX(i));
+    const py = y(values[i]);
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function drawProfile() {
+  const chart = plot(profileCanvas, [0, LENGTH], [0, 1],
+    [0, 16, 32, 48, 64].map(value => [value, String(value)]),
+    [0, .25, .5, .75, 1].map(value => [value, String(value)]), "x", "c");
+  if (!chart) return;
+  series(chart, [...trial.c, trial.c[0]], i => i * DX, palette.trial);
+  series(chart, [...reference.c, reference.c[0]], i => i * DX, palette.high, true);
+}
+
+function drawLandscape() {
+  const [referenceEnergy, trialEnergy] = energyCurves;
+  const targetMin = Math.min(...referenceEnergy, ...trialEnergy, -.005);
+  const targetMax = Math.max(...referenceEnergy, ...trialEnergy) + .003;
+  const bottomTick = Math.ceil(targetMin * 25) / 25;
+  const yTicks = [];
+  for (let tick = bottomTick; tick <= targetMax; tick += .04) {
+    yTicks.push([tick, tick.toFixed(2)]);
+  }
+  const chart = plot(landscapeCanvas, [0, 1], [targetMin - .003, targetMax],
+    [0, .25, .5, .75, 1].map(value => [value, String(value)]), yTicks, "c", "f̂(c) − f̂(0.5)");
+  if (!chart) return;
+  series(chart, trialEnergy, i => i / PLOT_SAMPLES, palette.trial);
+  series(chart, referenceEnergy, i => i / PLOT_SAMPLES, palette.high, true);
+  if (coexistence) {
+    const { ctx, x, y } = chart;
+    const center = localFreeEnergy(INITIAL_MEAN, trial.temperature);
+    for (const c of coexistence) {
+      ctx.beginPath();
+      ctx.arc(x(c), y(localFreeEnergy(c, trial.temperature) - center), 4, 0, 2 * Math.PI);
+      ctx.fillStyle = palette.surface;
+      ctx.fill();
+      ctx.strokeStyle = palette.trial;
+      ctx.lineWidth = 1.7;
+      ctx.stroke();
+    }
+  }
+}
+
+function relativeEnergyCurve(temperature) {
+  const center = localFreeEnergy(INITIAL_MEAN, temperature);
+  return Array.from({ length: PLOT_SAMPLES + 1 },
+    (_, i) => localFreeEnergy(i / PLOT_SAMPLES, temperature) - center);
+}
+
+function renderReadouts(side, run) {
+  const cells = readouts[side];
+  const data = run.readings();
+  setText(cells.measured, rateText(run.measuredRate));
+  setText(cells.mean, data.mean.toFixed(8));
+  setText(cells.span, data.min.toFixed(3) + " / " + data.max.toFixed(3));
+  setText(cells.free, data.change.toExponential(2));
+  setText(cells.mu, data.spread.toExponential(2));
+}
+
+function renderProgress() {
+  setText($("time"), "t = " + (trial.elapsedSteps * DT).toFixed(1));
+  drawProfile();
+  renderReadouts("ref", reference);
+  renderReadouts("trial", trial);
+}
+
+function renderPredictions(mode) {
+  const temperature = trial.temperature;
+  const { q, curvature, sigma } = trialPrediction;
+  setText($("temperature-value"), temperature.toFixed(2));
+  temperatureInput.setAttribute("aria-valuetext", temperature.toFixed(2) + " 倍臨界溫度");
+  setText($("wave-detail"), "波長 λ = " + (LENGTH / mode).toFixed(2));
+  setText($("profile-trial"), "試驗組 " + temperature.toFixed(2));
+  setText($("trend"), sigma > 1e-10 ? "放大" : sigma < -1e-10 ? "衰減" : "線性中性");
+  setText($("trend-detail"), "波數 q = " + q.toFixed(3));
+  setText($("curvature"), signed(curvature));
+  setText($("curvature-detail"), curvature < 0 ? "自由能中心向下彎" : curvature > 0 ? "自由能中心向上彎" : "臨界點的二階曲率為零");
+  setText($("equilibrium-label"), coexistence ? "試驗組體相共存" : "試驗組平衡組成");
+  setText($("equilibrium"), coexistence ? coexistence.map(c => c.toFixed(3)).join(" / ") : "0.500");
+  setText($("equilibrium-detail"), coexistence ? "對稱共切線預測" : "由總組成決定的均勻態");
+  $("coexist-key").hidden = !coexistence;
+  $("uniform-key").hidden = Boolean(coexistence);
+  setText(readouts.ref.sigma, rateText(referencePrediction.sigma));
+  setText(readouts.trial.sigma, rateText(sigma));
+}
+
+function syncControls(message) {
+  const finished = trial.elapsedSteps >= MAX_STEPS;
+  runButton.disabled = failed || finished;
+  stepButton.disabled = failed || finished;
+  let label = "繼續模擬";
+  if (finished) label = "演化完成";
+  else if (playing) label = "暫停";
+  else if (trial.elapsedSteps === 0) label = "開始模擬";
+  setText(runButton, label);
+  setText($("status"), message);
+}
+
+function stopAnimation() {
+  playing = false;
+  if (frame !== null) cancelAnimationFrame(frame);
+  frame = null;
+  lastFrame = null;
+  stepRemainder = 0;
+}
+
+function reset(message) {
+  stopAnimation();
+  failed = false;
+  $("error").hidden = true;
+  const mode = Number(waveInputs.find(input => input.checked).value);
+  const temperature = Number(temperatureInput.value);
+  reference = new Mixture(REFERENCE_TEMP, mode);
+  trial = new Mixture(temperature, mode);
+  referencePrediction = modePrediction(REFERENCE_TEMP, mode);
+  trialPrediction = modePrediction(temperature, mode);
+  coexistence = bulkCoexistence(temperature);
+  energyCurves = [relativeEnergyCurve(REFERENCE_TEMP), relativeEnergyCurve(temperature)];
+  renderPredictions(mode);
+  drawLandscape();
+  renderProgress();
+  syncControls(message);
+}
+
+function advanceBoth(steps) {
+  const remaining = MAX_STEPS - trial.elapsedSteps;
+  const count = Math.min(remaining, steps);
+  if (count === 0) return;
+  try {
+    reference.advance(count);
+    trial.advance(count);
+  } catch (error) {
+    stopAnimation();
+    failed = true;
+    setText($("error"), error.message);
+    $("error").hidden = false;
+    syncControls("演化已停止，可用重設回到初始條件。");
+    return;
+  }
+  renderProgress();
+  if (trial.elapsedSteps === MAX_STEPS) {
+    stopAnimation();
+    syncControls("已到觀察終點 t = 240。可重設或比較其他參數。");
+  }
+}
+
+function tick(now) {
+  if (!playing) return;
+  if (lastFrame !== null) {
+    const elapsed = Math.min(now - lastFrame, 80) / 1000;
+    stepRemainder += SIM_TIME_PER_SECOND * elapsed / DT;
+    const steps = Math.floor(stepRemainder);
+    stepRemainder -= steps;
+    advanceBoth(steps);
+  }
+  if (playing) {
+    lastFrame = now;
+    frame = requestAnimationFrame(tick);
+  }
+}
+
+runButton.addEventListener("click", () => {
+  if (playing) {
+    stopAnimation();
+    syncControls("已暫停。可繼續或逐段推進。");
+  } else {
+    playing = true;
+    syncControls("兩組使用同樣的時間步長同步演化。");
+    frame = requestAnimationFrame(tick);
+  }
+});
+
+stepButton.addEventListener("click", () => {
+  stopAnimation();
+  advanceBoth(Math.round(MANUAL_STEP / DT));
+  if (!failed && trial.elapsedSteps < MAX_STEPS) {
+    syncControls("已暫停。可繼續或逐段推進。");
+  }
+});
+
+$("reset").addEventListener("click", () => reset("已重設時間與濃度場。"));
+temperatureInput.addEventListener("input", () => reset("溫度已更新，兩組回到同一個初始濃度場。"));
+for (const input of waveInputs) {
+  input.addEventListener("change", () => reset("波長已更新，兩組回到同一個初始濃度場。"));
+}
+
+const modelDetails = $("model");
+$("model-link").addEventListener("click", () => {
+  modelDetails.open = true;
+});
+const resizeObserver = new ResizeObserver(() => {
+  drawProfile();
+  drawLandscape();
+});
+
+reset("已載入初始條件。先看預測，再開始模擬。");
+resizeObserver.observe(profileCanvas);
+resizeObserver.observe(landscapeCanvas);
+</script>
+</body>
+</html>
