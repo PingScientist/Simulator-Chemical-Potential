@@ -1,0 +1,122 @@
+% !TeX program = xelatex
+\documentclass[a4paper,10pt]{article}
+\usepackage[top=17mm,bottom=17mm,left=17mm,right=17mm,footskip=9mm]{geometry}
+\usepackage{fontspec,xeCJK,amsmath,amssymb,booktabs,pgfplots,hyperref}
+\setmainfont{Times New Roman}
+\IfFontExistsTF{DFKai-SB}{\setCJKmainfont[AutoFakeBold=1.3]{DFKai-SB}}{
+  \IfFileExists{/Library/Fonts/Kaiu.ttf}{\setCJKmainfont[Path=/Library/Fonts/,AutoFakeBold=1.3]{Kaiu.ttf}}{
+    \setCJKmainfont[AutoFakeBold=1.3]{Noto Serif CJK TC}
+  }
+}
+\pgfplotsset{compat=1.18}
+\DeclareMathSizes{11}{10.95}{8}{6}
+\DeclareMathSizes{9.5}{9}{7}{5}
+\DeclareMathSizes{8.5}{8}{6}{5}
+\hypersetup{hidelinks,pdftitle={化學勢與自旋分解模擬報告},pdfauthor={}}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{1pt}
+\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.15}
+\pagestyle{plain}
+\newcommand{\sectiontitle}[2]{\par\addvspace{11pt}{\noindent\bfseries\fontsize{12}{16}\selectfont #1、#2\par}\nobreak\vspace{4pt}}
+\newcommand{\captiontext}[1]{\par\vspace{3pt}{\noindent\fontsize{9.5}{13}\selectfont #1\par}}
+\pgfplotsset{report/.style={
+  width=.98\linewidth,height=4.5cm,axis line style={black,thin},tick style={black,thin},
+  tick label style={font=\fontsize{8.5}{10}\selectfont},
+  label style={font=\fontsize{9.5}{11}\selectfont},
+  title style={font=\fontsize{10}{13}\selectfont},
+  scaled ticks=false
+}}
+
+\begin{document}
+\fontsize{11}{15.2}\selectfont
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\begin{center}
+{\bfseries\fontsize{16}{21}\selectfont 化學勢與自旋分解模擬報告\par}
+\vspace{5pt}
+熱統計物理一
+\end{center}
+
+\sectiontitle{一}{為什麼濃度高的地方還會累積更多 A？}
+這個專題想問的是，同一個濃度起伏，為什麼在高溫會被抹平，降溫後卻可能愈長愈大？我們把二元混合物放在一條首尾相接的線上。\(c(x,t)\) 是 A 的局部分率，B 的分率為 \(1-c\)。每次運轉都固定溫度、總組成與系統長度，並從平均組成 \(\bar c=0.5\) 附近的一個小餘弦波開始。
+
+課程講義的規則溶液模型把混合的能量和熵放進同一個自由能 [1]。令 \(\Omega>0\) 為混合能量參數，取 \(k_{\mathrm B}T_c=\Omega/2\) 並以 \(\Omega\) 為能量尺度。約化溫度 \(r=T/T_c\) 下，局部自由能與系統自由能寫成
+\begin{equation}
+\begin{aligned}
+\hat f(c)&=c(1-c)+\frac{r}{2}\big[c\ln c+(1-c)\ln(1-c)\big],\\
+F[c]&=\int_0^L\left[\hat f(c)+\frac{\kappa}{2}(\partial_x c)^2\right]\mathrm{d}x.
+\end{aligned}
+\label{eq:free}
+\end{equation}
+第一行的能量項偏好 A、B 分開，熵項則偏好混合。第二行的梯度項使急遽變化的界面付出代價。局部用 A 替換少量 B 時，自由能對組成的變化率就是此模型的交換化學勢。由式~\eqref{eq:free} 取變分，再用通量寫出守恆關係，得到
+\begin{equation}
+\mu=\frac{\delta F}{\delta c}=\hat f'(c)-\kappa\partial_x^2 c,\qquad
+J=-M\partial_x\mu,\qquad \partial_t c=-\partial_x J.
+\label{eq:transport}
+\end{equation}
+\(M\) 是移動率。正通量表示 A 沿 \(+x\) 方向傳輸。A 往化學勢較低的方向移動，因此要先看自由能的曲率與界面項，才能判斷它會往濃度峰還是濃度谷走。
+
+\sectiontitle{二}{開始模擬前，先預測起伏和平衡}
+把初始場寫成 \(c(x,0)=0.5+0.02\cos(qx)\)，其中 \(q=2\pi m/L\)，\(m\) 為一個週期域內的波數編號。將式~\eqref{eq:transport} 在 \(c=0.5\) 附近線性化，令餘弦波幅正比於 \(e^{\sigma t}\)，可得
+\begin{equation}
+\sigma(q)=-Mq^2\big[\hat f''(0.5)+\kappa q^2\big],
+\qquad \hat f''(0.5)=2(r-1).
+\label{eq:growth}
+\end{equation}
+括號裡也是早期化學勢起伏和濃度起伏的比例。它為正時，濃度峰的化學勢也較高，A 流離峰頂，起伏衰減。它為負時，濃度峰的化學勢較低，A 往峰頂累積，起伏放大。取 \(L=64\)、\(M=\kappa=1\)。在 \(r=0.80\) 時，線性成長要求波長大於 \(2\pi\sqrt{\kappa/[-\hat f''(0.5)]}\simeq 9.93\)。中波 \(m=3\) 的波長為 \(21.33\)，預期放大。短波 \(m=8\) 的波長為 \(8\)，預期衰減。
+
+那麼最後會停在哪裡？在週期域中，無淨通量的平衡要求 \(\mu\) 到處相同。\textbf{高溫組 \(r=1.20\) 的預測是回到均勻組成 \(c=0.500\)。}低溫組的局部自由能有兩個對稱的谷底。在體相共存近似下，共切線是水平的，由兩側的 \(\hat f'(c)=0\) 得到 \(c_-\simeq 0.145\)、\(c_+\simeq 0.855\)。對能成長的中波，預期出現接近這兩個組成的區域。若只放入會衰減的短波，則預期在本次觀察時間內回到近乎均勻。
+
+\newpage
+\sectiontitle{三}{先改溫度，再改波長}
+先用相同的中波比較 \(r=1.20\) 與 \(0.80\)，再固定 \(r=0.80\) 改用短波。FIGURE I 與 TABLE I 的數值直接取自配套 HTML 的求解器 [2]。令 \(A_m(t)\) 為濃度場扣除平均後在初始餘弦波上的投影，量測增長率由 \(\ln|A_m(5)/A_m(0)|/5\) 得到。
+
+\noindent\begin{minipage}[t]{.487\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[report,title={(ㄅ)\quad 固定中波，改變溫度},xmin=0,xmax=64,ymin=0,ymax=1,
+  xtick={0,16,32,48,64},ytick={0,.25,.5,.75,1},xlabel={$x$},ylabel={$c(x,240)$}]
+\addplot[black,thick] table[x=x,y=middle,col sep=comma]{data/profile.csv};
+\addplot[black!65,dashed,thick] table[x=x,y=high,col sep=comma]{data/profile.csv};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{.487\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[report,title={(ㄆ)\quad 固定低溫，改變波長},xmin=0,xmax=20,ymin=.065,ymax=2.1,
+  ymode=log,xtick={0,5,10,15,20},ytick={.1,.2,.5,1,2},
+  yticklabels={0.1,0.2,0.5,1,2},xlabel={$t$},ylabel={$|A_m(t)/A_m(0)|$}]
+\addplot[black,thick] table[x=t,y=middle,col sep=comma]{data/amplitude.csv};
+\addplot[black!65,dashed,thick] table[x=t,y=short,col sep=comma]{data/amplitude.csv};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\captiontext{FIGURE I. ㄅ圖為 \(t=240\) 的濃度剖面，實線為 \(r=0.80\)，灰虛線為 \(r=1.20\)。ㄆ圖固定 \(r=0.80\)，實線為 \(m=3\)，灰虛線為 \(m=8\)。波幅比採對數刻度。}
+\captiontext{TABLE I. 連續模型的線性預測與模擬結果。各組皆取 \(L=64\)、\(M=\kappa=1\)、128 格及 \(\Delta t=0.003125\)。}
+\noindent\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccccc@{}}
+\toprule
+\(r=T/T_c\)&初始 \(m\)&解析 \(\sigma\)&量測 \(\sigma\)（\(t=0\) 至 \(5\)）&\(t=240\) 的 \(c_{\min}/c_{\max}\)\\
+\midrule
+1.20&3&\(-0.04222\)&\(-0.04220\)&\(0.500/0.500\)\\
+0.80&3&\( +0.02717\)&\( +0.02707\)&\(0.150/0.850\)\\
+0.80&8&\(-0.13376\)&\(-0.12750\)&\(0.500/0.500\)\\
+0.80&1&\( +0.00376\)&\( +0.00376\)&\(0.457/0.543\)\\
+\bottomrule
+\end{tabular*}\par\smallskip
+中波降溫後由衰減改為成長。同溫度下的短波因界面項較大，濃度峰仍有較高的化學勢，A 向兩側流走。低溫中波在終點的化學勢最大差為 \(2.67\times10^{-5}\)，組成接近共存預測。有限週期域仍有界面，體相參考值和濃度極值會有差距。長波雖也會成長，式~\eqref{eq:growth} 的 \(q^2\) 因子使它長得較慢，到 \(t=240\) 還在演化。
+
+\sectiontitle{四}{怎麼檢查 AI 寫出的模擬？}
+本專案以 AI 協助撰寫 HTML 與數值更新。我們先核對每個格面用相鄰格點的化學勢差計算 \(J\)，再用左右格面通量的差更新組成。同一格面的流出與流入成對抵銷，所以總組成應守恆。四組每隔一個時間單位取樣，\(\bar c\) 與 \(0.5\) 的最大偏差小於 \(1.4\times10^{-14}\)，取樣的自由能也在捨入精度內不增。另以低溫下完全均勻的 \(c=0.5\) 核對零梯度極限，推進至 \(t=20\) 時，各格仍是 \(0.5\)，通量為零。
+
+短波的解析與量測差距最大。把格距由 \(0.50\) 減半至 \(0.25\)，時間步長同步縮成原來的 \(1/16\)，短波量測率由 \(-0.12750\) 移向 \(-0.13234\)，更接近連續模型的 \(-0.13376\)。這支持格距與步長會影響衰減率的量值。低溫中波在最後 20 個時間單位的最大濃度變化為 \(4.73\times10^{-5}\)，終點的通量峰值為 \(4.55\times10^{-6}\)，和先前的化學勢差一起支持這組在觀察終點已接近靜止。
+
+\par\addvspace{9pt}
+{\noindent\bfseries 參考資料\par}
+{\fontsize{9.5}{13}\selectfont
+\noindent [1] 熱統計物理一課程講義，\emph{Chemical potential}，第 16 至 20 頁。\par
+\noindent [2] 配套模擬 \href{https://github.com/PingScientist/Simulator-Chemical-Potential/blob/66e183de371ec2d327f0f26504a2757aa86ad41f/spinodal-lab.html}{\emph{spinodal-lab.html}}，運算版本 66e183d。\par}
+\end{document}
